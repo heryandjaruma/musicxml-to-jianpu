@@ -1,7 +1,3 @@
-/**
- * 
- */
-
 import xml2js from 'xml2js'
 
 /**
@@ -20,3 +16,5 @@ async function getMeasures(xmlData: string) {
   const measures = part['measure']
   return measures
 }
+
+export { getMeasures }

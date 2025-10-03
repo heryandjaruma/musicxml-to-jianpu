@@ -1,5 +1,6 @@
 {
   "name": "musicxml-to-jianpu",
+  "type": "module",
   "version": "1.0.0",
   "description": "A library to convert MusicXML into Indonesia style Jianpu, common to South East Asian countries.",
   "main": "index.ts",
