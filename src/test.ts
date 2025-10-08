@@ -1,7 +1,7 @@
 import { convertToJianpu, getMeasures } from "./parser.ts";
 import fs from 'fs';
 
-const xmlData = fs.readFileSync('nyanyian_1.musicxml', 'utf-8')
+const xmlData = fs.readFileSync('nyanyian_2.musicxml', 'utf-8')
 
 const measures = await getMeasures(xmlData)
 
@@ -27,10 +27,8 @@ const elements = firstMeasure.$$
 const notes: JianpuParsedNote[] = []
 
 type JianpuParsedNote = {
-  octave: number
   type: string
   jianpuNumber: string
-  crossed: boolean
 }
 
 for (const measure of measures) {
@@ -50,10 +48,8 @@ for (const measure of measures) {
     }
     else if (element['#name'] === 'note') {
       let note: JianpuParsedNote = {
-        octave: 0,
         type: "",
         jianpuNumber: "",
-        crossed: false
       };
       if (element.type) {
         const type = element.type[0]._
@@ -63,7 +59,6 @@ for (const measure of measures) {
         const step = element.pitch[0].step[0]._
         const alter = element.pitch[0].alter?.[0]._ || '0'
         const octave = element.pitch[0].octave[0]._
-        note.octave = octave
         note.jianpuNumber = convertToJianpu(step, alter, attribute.key, octave)
  
       }
