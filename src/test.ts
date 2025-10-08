@@ -29,10 +29,13 @@ const notes: JianpuParsedNote[] = []
 type JianpuParsedNote = {
   type: string
   jianpuNumber: string
+  index: number
+  octave?: number
+  dot?: boolean
 }
 
+let elementIndex = 0
 for (const measure of measures) {
-
   for (const element of measure.$$) {
     if (element['#name'] === 'attributes') {
       if (element.divisions) {
@@ -50,19 +53,28 @@ for (const measure of measures) {
       let note: JianpuParsedNote = {
         type: "",
         jianpuNumber: "",
+        index: 0
       };
       if (element.type) {
         const type = element.type[0]._
         note.type = type
       }
+      if (element.dot) {
+        console.log('dot found')
+        note.dot = true
+      }
       if (element.pitch) {
         const step = element.pitch[0].step[0]._
         const alter = element.pitch[0].alter?.[0]._ || '0'
         const octave = element.pitch[0].octave[0]._
-        note.jianpuNumber = convertToJianpu(step, alter, attribute.key, octave)
- 
+
+        const { jianpuBase, jianpuOctave } = convertToJianpu(step, alter, attribute.key, octave)
+        note.jianpuNumber = jianpuBase
+        jianpuOctave && (note.octave = jianpuOctave)
       }
+      note.index = elementIndex
       notes.push(note)
+      elementIndex += 1
     }
   }
 }

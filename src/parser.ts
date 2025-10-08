@@ -22,7 +22,8 @@ function convertToJianpu(
   alter: number,
   keyFifths: string,
   octave: string
-): string {
+): 
+{ jianpuBase: string, jianpuOctave: number } {
   let parsedOctave = parseInt(octave)
   const CIRCLE_OF_FIFTHS: Record<number, string> = {
     [-6]: 'F#',
@@ -94,16 +95,16 @@ function convertToJianpu(
   }
   
   let jianpuBase = JIANPU_BASE[transposedValue]
-  
-  // Apply octave markers
+  let jianpuOctave = 0 // 1 for 1 dot, -2 for 2 dots below, etc.
   if (octaveDifference < 0) {
-    // Add dots below for lower octaves
-    jianpuBase += '\u0323'.repeat(Math.abs(octaveDifference))
+    jianpuOctave = octaveDifference
   } else if (octaveDifference > 0) {
-    // Add dots above for higher octaves
-    jianpuBase += '\u0307'.repeat(octaveDifference)
+    jianpuOctave = octaveDifference
   }
-  
-  return jianpuBase
+
+  return {
+    jianpuBase,
+    jianpuOctave: jianpuOctave
+  }
 }
 export { getMeasures, convertToJianpu }
