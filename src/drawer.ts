@@ -15,3 +15,16 @@ function createSVGElement(type: any, attributes: Record<string, string | number>
 //   r: 20,
 //   fill: "blue"
 // });
+
+function createSVG(width: number, height: number) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("width", width.toString());
+  svg.setAttribute("height", height.toString());
+  return svg;
+}
+
+function createMeasureElement(element: any) {
+
+}
+
+export { createSVG, createSVGElement, SVG_NS };

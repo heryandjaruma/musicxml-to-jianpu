@@ -100,7 +100,7 @@ function convertToJianpu(
   }
 }
 
-function parseXML(xmlData: string) {
+function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttribute)[] } {
   const measures = getMeasures(xmlData)
 
   const attribute: MeasureAttribute = {
