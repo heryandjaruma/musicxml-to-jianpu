@@ -133,21 +133,43 @@ function createMeasureElement(
   return g
 }
 
+function translateNoteTypeIntoBeatsType(type: string): number {
+  switch (type) {
+    case 'whole':
+      return 1;
+    case 'half':
+      return 2;
+    case 'quarter':
+      return 4;
+    case 'eighth':
+      return 8;
+    case '16th':
+      return 16;
+    default:
+      return 4;
+  }
+}
+
 function createNoteElement(
+  attribute: MeasureAttribute,
   element: JianpuParsedNote,
   x: number = 0,
   y: number = 0,
+  elementIndexX: number = 0,
+  elementIndexY: number = 0,
   boundsWidth: number = DEFAULT_ELEMENT_BOUND_WIDTH,
-  boundsHeight: number = DEFAULT_ELEMENT_BOUND_HEIGHT
-): {elements: HTMLElement[], durationPassed: number} {
+  boundsHeight: number = DEFAULT_ELEMENT_BOUND_HEIGHT,
+): {elements: HTMLElement[], durationPassed: number, elementsIndexXPassed: number} {
   const jianpuNumber = element.jianpuNumber
   const octave = element.octave
   const dot = element.dot
   const slash = element.slash
   const type = element.type
+  let currentX = x
 
   const groups: HTMLElement[] = []
 
+  // create bounds and group
   const bounds = createSVGElement('rect', {
     x: 0,
     y: 0,
@@ -155,11 +177,10 @@ function createNoteElement(
     height: boundsHeight,
     fill: 'none',
   })
-
   const g = createSVGElement('g', {
     transform: `translate(${x}, ${y})`
   })
-
+  
   const jianpuElement = createSVGElement('text', {
     x: boundsWidth / 2,
     y: boundsHeight / 2,
@@ -199,12 +220,31 @@ function createNoteElement(
 
   // draw lines above the number for note type
   groups.push(createNoteLine(g, type, boundsWidth) || g)
+  currentX += boundsWidth
+  elementIndexX++
 
+  // if current not type is not same as beat type, add dots
+  if (attribute["beat-type"] > translateNoteTypeIntoBeatsType(type)) {
+    const group = createSVGElement('g', {
+      transform: `translate(${currentX}, ${y})`
+    })
+    const dotElement = createSVGElement('circle', {
+      cx: boundsWidth / 2,
+      cy: boundsHeight / 2 * 1.5,
+      r: 1,
+      fill: 'black'
+    })
+    group.appendChild(dotElement)
+    groups.push(group)
+    currentX += boundsWidth
+    elementIndexX++
+    console.log('added dot for note type', elementIndexX, 'element index', element.index)
+  }
 
   // check for extended notes
   if (dot) {
     const group = createSVGElement('g', {
-      transform: `translate(${x + boundsWidth}, ${y})`
+      transform: `translate(${currentX}, ${y})`
     })
     const dotElement = createSVGElement('circle', {
       cx: boundsWidth / 2,
@@ -218,9 +258,12 @@ function createNoteElement(
     group.appendChild(dotElement)
     group.appendChild(lines || createSVGElement('g', {}))
     groups.push(group)
+    currentX += boundsWidth
+    elementIndexX++
+    console.log('added dot for extended note', elementIndexX, 'element index', element.index)
   }
 
-  return { elements: groups, durationPassed: element.duration}
+  return { elements: groups, durationPassed: element.duration, elementsIndexXPassed: elementIndexX}
 }
 
 function createBarLine(x: number, y: number, height: number) {

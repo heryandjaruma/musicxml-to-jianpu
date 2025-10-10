@@ -1,6 +1,6 @@
 import { createBarLine, createMeasureElement, createNoteElement, createSVG, createSVGElement, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH } from './drawer'
 import { parseXML } from './parser'
-import type { MeasureAttribute } from './types'
+import type { JianpuParsedNote, MeasureAttribute } from './types'
 
 const xml = await fetch('/nyanyian_2.musicxml')
 const xmlData = await xml.text()
@@ -28,6 +28,7 @@ const elementsGroup = createSVGElement('g', {
 })
 svg.appendChild(elementsGroup)
 
+let currentAttribute: MeasureAttribute = parsedXML.elements[0] as MeasureAttribute; // first element should be attribute
 let elementIndexX = 0
 let elementIndexY = 0
 let maxUnitCountInABar: number = 0;
@@ -36,6 +37,7 @@ let currentMeasureTotal: number = 0;
 for (const parsedElement of parsedXML.elements) {
     if (parsedElement['measure-type'] === 'attribute') {
         const attribute = parsedElement as MeasureAttribute;
+        currentAttribute = attribute
         maxUnitCountInABar = attribute.beats * attribute.divisions
 
         const measureElement = createMeasureElement(
@@ -44,11 +46,12 @@ for (const parsedElement of parsedXML.elements) {
         elementIndexX++
     }
     else if (parsedElement['measure-type'] === 'note') {
-        const {elements, durationPassed} = createNoteElement(parsedElement, elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH);
+
+        const {elements, durationPassed, elementsIndexXPassed} = createNoteElement(currentAttribute, parsedElement, elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH, elementIndexY * DEFAULT_ELEMENT_BOUND_HEIGHT);
         currentMeasureTotal += durationPassed;
+        elementIndexX += elementsIndexXPassed
         for (const note of elements) {
             elementsGroup.appendChild(note)
-            elementIndexX++
         }
     }
 
