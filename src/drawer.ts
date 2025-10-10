@@ -1,8 +1,8 @@
 import type { JianpuParsedNote, MeasureAttribute } from "./types";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DEFAULT_ELEMENT_BOUND_WIDTH = 16;
-const DEFAULT_ELEMENT_BOUND_HEIGHT = 16;
+const DEFAULT_ELEMENT_BOUND_WIDTH = 20;
+const DEFAULT_ELEMENT_BOUND_HEIGHT = 36;
 
 function createSVGElement(type: any, attributes: Record<string, string | number>) {
   const element = document.createElementNS(SVG_NS, type);
@@ -27,25 +27,25 @@ function createSVG(width: number, height: number) {
   return svg;
 }
 
-function createEightNoteLine(boundsWidth: number) {
+function createEightNoteLine(boundsWidth: number, boundsHeight: number) {
   return createSVGElement('line', {
     x1: 0,
-    y1: -4,
+    y1: boundsHeight / 2 - 14,
     x2: boundsWidth,
-    y2: -4,
+    y2: boundsHeight / 2 - 14,
     stroke: 'black',
     'stroke-width': 1
   })
 }
 
-function createSixteenthNoteLine(boundsWidth: number) {
+function createSixteenthNoteLine(boundsWidth: number, boundsHeight: number) {
   const group = createSVGElement('g', {})
-  const line1 = createEightNoteLine(boundsWidth)
+  const line1 = createEightNoteLine(boundsWidth, boundsHeight)
   const line2 = createSVGElement('line', {
     x1: 0,
-    y1: -6,
+    y1: boundsHeight / 2 - 11,
     x2: boundsWidth,
-    y2: -6,
+    y2: boundsHeight / 2 - 11,
     stroke: 'black',
     'stroke-width': 1
   })
@@ -54,11 +54,11 @@ function createSixteenthNoteLine(boundsWidth: number) {
   return group
 }
 
-function createNoteLine(group: SVGGElement, type: string, boundsWidth: number) {
+function createNoteLine(group: SVGGElement, type: string, boundsWidth: number, boundsHeight: number) {
   if (type === 'eighth') {
-    group.appendChild(createEightNoteLine(boundsWidth))
+    group.appendChild(createEightNoteLine(boundsWidth, boundsHeight))
   } else if (type === '16th') {
-    group.appendChild(createSixteenthNoteLine(boundsWidth))
+    group.appendChild(createSixteenthNoteLine(boundsWidth, boundsHeight))
   }
   return null
 }
@@ -95,10 +95,11 @@ function createMeasureElement(
   })
 
   const beatsElement = createSVGElement('text', {
-    x: 0,
-    y: 0,
-    'font-size': 10,
+    x: boundsWidth / 4,
+    y: boundsHeight / 4,
+    'font-size': 11,
     'font-family': 'Arial',
+    'font-weight': 'bold',
     fill: 'black',
     'text-anchor': 'middle',
     'dominant-baseline': 'middle'
@@ -106,19 +107,20 @@ function createMeasureElement(
   beatsElement.textContent = `${beats}`
 
   const divider = createSVGElement('line', {
-    x1: -2,
-    y1: 12,
-    x2: 8,
-    y2: 0,
+    x1: boundsWidth / 10,
+    y1: boundsHeight / 10 * 8,
+    x2: boundsWidth / 10 * 9,
+    y2: boundsHeight / 10 * 2,
     stroke: 'black',
     'stroke-width': 1
   })
 
   const beatTypeElement = createSVGElement('text', {
-    x: 6,
-    y: 12,
-    'font-size': 10,
+    x: boundsWidth  / 4 * 3,
+    y: boundsHeight / 4 * 3,
+    'font-size': 11,
     'font-family': 'Arial',
+    'font-weight': 'bold',
     fill: 'black',
     'text-anchor': 'middle',
     'dominant-baseline': 'middle'
@@ -159,7 +161,7 @@ function createNoteElement(
   elementIndexY: number = 0,
   boundsWidth: number = DEFAULT_ELEMENT_BOUND_WIDTH,
   boundsHeight: number = DEFAULT_ELEMENT_BOUND_HEIGHT,
-): {elements: HTMLElement[], durationPassed: number, elementsIndexXPassed: number} {
+): { elements: HTMLElement[], durationPassed: number, elementsIndexXPassed: number } {
   const jianpuNumber = element.jianpuNumber
   const octave = element.octave
   const dot = element.dot
@@ -180,7 +182,7 @@ function createNoteElement(
   const g = createSVGElement('g', {
     transform: `translate(${x}, ${y})`
   })
-  
+
   const jianpuElement = createSVGElement('text', {
     x: boundsWidth / 2,
     y: boundsHeight / 2,
@@ -198,9 +200,9 @@ function createNoteElement(
   if (slash) {
     const slashElement = createSVGElement('line', {
       x1: (boundsWidth / 4),
-      y1: (boundsHeight / 4) * 3.5,
-      x2: (boundsWidth / 4) * 3.2,
-      y2: (boundsHeight / 4) - 4,
+      y1: (boundsHeight / 4) * 2.5,
+      x2: (boundsWidth / 4) * 3,
+      y2: (boundsHeight / 4),
       stroke: 'black',
       'stroke-width': 1
     })
@@ -208,7 +210,7 @@ function createNoteElement(
   }
 
   if (octave !== undefined) {
-    const octaveOffsetY = octave > 0 ? -10 : 10
+    const octaveOffsetY = octave > 0 ? -8 : 8
     const octaveElement = createSVGElement('circle', {
       cx: boundsWidth / 2,
       cy: boundsHeight / 2 + octaveOffsetY,
@@ -219,7 +221,7 @@ function createNoteElement(
   }
 
   // draw lines above the number for note type
-  groups.push(createNoteLine(g, type, boundsWidth) || g)
+  groups.push(createNoteLine(g, type, boundsWidth, boundsHeight) || g)
   currentX += boundsWidth
   elementIndexX++
 
@@ -238,7 +240,6 @@ function createNoteElement(
     groups.push(group)
     currentX += boundsWidth
     elementIndexX++
-    console.log('added dot for note type', elementIndexX, 'element index', element.index)
   }
 
   // check for extended notes
@@ -253,28 +254,32 @@ function createNoteElement(
       fill: 'black'
     })
 
-    const lines = createNoteLine(group, getSubnoteType(type) || type, boundsWidth)
+    const lines = createNoteLine(group, getSubnoteType(type) || type, boundsWidth, boundsHeight)
 
     group.appendChild(dotElement)
     group.appendChild(lines || createSVGElement('g', {}))
     groups.push(group)
     currentX += boundsWidth
     elementIndexX++
-    console.log('added dot for extended note', elementIndexX, 'element index', element.index)
   }
 
-  return { elements: groups, durationPassed: element.duration, elementsIndexXPassed: elementIndexX}
+  return { elements: groups, durationPassed: element.duration, elementsIndexXPassed: elementIndexX }
 }
 
-function createBarLine(x: number, y: number, height: number) {
-  return createSVGElement('line', {
-    x1: x,
-    y1: y,
-    x2: x,
-    y2: y + height,
-    stroke: 'black',
-    'stroke-width': 1
+function createBarLine(x: number, y: number, boundsWidth: number, boundsHeight: number) {
+  const g = createSVGElement('g', {
+    transform: `translate(${x - (boundsWidth / 2)}, ${y})`
   })
+  g.appendChild(
+    createSVGElement('line', {
+      x1: boundsWidth / 2,
+      y1: boundsHeight / 4,
+      x2: boundsWidth / 2,
+      y2: boundsHeight - (boundsHeight / 4),
+      stroke: 'black',
+      'stroke-width': 1
+  }))
+  return g
 }
 
 export { createSVG, createSVGElement, SVG_NS, createMeasureElement, createNoteElement, createBarLine, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH };
