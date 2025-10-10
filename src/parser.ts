@@ -140,9 +140,14 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
       for (const element of noteElements) {
         let note: JianpuParsedNote = {
           "measure-type": "note",
+          duration: 0,
           type: "",
           jianpuNumber: "",
           index: 0
+        }
+
+        if (element.duration) {
+          note.duration = parseInt(element.duration)
         }
 
         if (element.type) {

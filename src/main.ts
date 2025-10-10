@@ -1,5 +1,6 @@
 import { createMeasureElement, createNoteElement, createSVG, createSVGElement, DEFAULT_ELEMENT_BOUND_WIDTH } from './drawer'
 import { parseXML } from './parser'
+import type { MeasureAttribute } from './types'
 
 const xml = await fetch('/nyanyian_1.musicxml')
 const xmlData = await xml.text()
@@ -26,7 +27,9 @@ const elementsGroup = createSVGElement('g', {
     transform: `translate(${paddingX}, ${paddingY})`
 })
 svg.appendChild(elementsGroup)
-const measureElement = createMeasureElement(parsedXML.elements.at(0), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)
+const measureElement = createMeasureElement(
+    parsedXML.elements.at(0) as MeasureAttribute,
+    parsedXML.elements.at(0), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)
 elementsGroup.appendChild(measureElement)
 elementIndex++
 

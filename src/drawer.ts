@@ -1,3 +1,5 @@
+import type { MeasureAttribute } from "./types";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 const DEFAULT_ELEMENT_BOUND_WIDTH = 16;
 const DEFAULT_ELEMENT_BOUND_HEIGHT = 16;
@@ -26,11 +28,12 @@ function createSVG(width: number, height: number) {
 }
 
 function createMeasureElement(
+  currrentAttribute: MeasureAttribute,
   element: any,
   x: number = 0, 
   y: number = 0,
   boundsWidth: number = DEFAULT_ELEMENT_BOUND_WIDTH,
-  boundsHeight: number = DEFAULT_ELEMENT_BOUND_HEIGHT
+  boundsHeight: number = DEFAULT_ELEMENT_BOUND_HEIGHT,
 ) {
   const beats = element.beats
   const beatType = element['beat-type']
@@ -93,6 +96,12 @@ function createNoteElement(
   boundsWidth: number = DEFAULT_ELEMENT_BOUND_WIDTH,
   boundsHeight: number = DEFAULT_ELEMENT_BOUND_HEIGHT
 ): HTMLElement[] {
+
+  // do checking if this element will have 1 group element or more
+  //
+
+
+
   const jianpuNumber = element.jianpuNumber
   const octave = element.octave
   const dot = element.dot

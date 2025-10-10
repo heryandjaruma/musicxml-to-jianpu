@@ -8,6 +8,7 @@ type MeasureAttribute = {
 
 type JianpuParsedNote = {
   "measure-type": "note"
+  duration: number
   type: string
   jianpuNumber: string
   index: number
