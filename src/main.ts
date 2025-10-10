@@ -21,25 +21,27 @@ if (svgContainer) {
 
 const paddingX = 10
 const paddingY = 10
+
 let elementIndex = 0
 
 const elementsGroup = createSVGElement('g', {
     transform: `translate(${paddingX}, ${paddingY})`
 })
 svg.appendChild(elementsGroup)
-const measureElement = createMeasureElement(
-    parsedXML.elements.at(0), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)
-elementsGroup.appendChild(measureElement)
-elementIndex++
 
-for (const note of createNoteElement(parsedXML.elements.at(0) as MeasureAttribute, parsedXML.elements.at(1), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)) {
-    elementsGroup.appendChild(note)
-    elementIndex++
-}
-
-for (const note of createNoteElement(parsedXML.elements.at(46) as MeasureAttribute, parsedXML.elements.at(46), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)) {
-    elementsGroup.appendChild(note)
-    elementIndex++
+for (const parsedElement of parsedXML.elements) {
+    if (parsedElement['measure-type'] === 'attribute') {
+        const measureElement = createMeasureElement(
+            parsedElement as MeasureAttribute, elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)
+        elementsGroup.appendChild(measureElement)
+        elementIndex++
+    }
+    else if (parsedElement['measure-type'] === 'note') {
+        for (const note of createNoteElement(parsedXML.elements.at(0) as MeasureAttribute, parsedElement, elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)) {
+            elementsGroup.appendChild(note)
+            elementIndex++
+        }
+    }
 }
 
 
