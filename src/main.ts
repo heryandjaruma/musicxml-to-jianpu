@@ -25,7 +25,6 @@ svg.appendChild(elementsGroup)
 let currentAttribute: MeasureAttribute = parsedXML.elements[0] as MeasureAttribute; // first element should be attribute
 let elementIndexX = 0
 let elementIndexY = 0
-const gapY = 10
 let maxUnitCountInABar: number = 0;
 let currentMeasureTotal: number = 0;
 

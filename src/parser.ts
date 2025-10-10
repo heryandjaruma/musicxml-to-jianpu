@@ -1,5 +1,5 @@
 import { XMLParser } from 'fast-xml-parser'
-import type { JianpuParsedNote, MeasureAttribute } from './types'
+import type { JianpuParsedNote, MeasureAttribute, RehearsalMark } from './types'
 
 /**
  * Parse the MusicXML file and extract measures in its
@@ -102,7 +102,7 @@ function convertToJianpu(
   }
 }
 
-function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttribute)[] } {
+function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttribute | RehearsalMark)[] } {
   const measures = getMeasures(xmlData)
 
   const attribute: MeasureAttribute = {
@@ -113,7 +113,7 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
     "key": ""
   }
 
-  const parsedElements: (JianpuParsedNote | MeasureAttribute)[] = []
+  const parsedElements: (JianpuParsedNote | MeasureAttribute | RehearsalMark)[] = []
   let elementIndex = 0
 
   for (const measure of measures) {
@@ -140,6 +140,7 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
       for (const element of noteElements) {
         let note: JianpuParsedNote = {
           "measure-type": "note",
+          noteOrRest: element.rest ? 'rest' : 'note',
           duration: 0,
           type: "",
           jianpuNumber: "",
@@ -172,6 +173,21 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
         note.index = elementIndex
         parsedElements.push(note)
         elementIndex += 1
+      }
+    }
+
+    // Process rehearsal marks
+    if (measure.direction) {
+      const directions = Array.isArray(measure.direction) ? measure.direction : [measure.direction]
+
+      for (const direction of directions) {
+        if (direction['direction-type']?.rehearsal) {
+          const rehearsalMark: RehearsalMark = {
+            "measure-type": "rehearsal",
+            mark: direction['direction-type'].rehearsal
+          }
+          parsedElements.push(rehearsalMark)
+        }
       }
     }
   }

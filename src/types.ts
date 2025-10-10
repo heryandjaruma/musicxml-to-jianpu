@@ -6,8 +6,14 @@ type MeasureAttribute = {
   "key": string // represented as circle of fifths
 }
 
+type RehearsalMark = {
+  "measure-type": "rehearsal"
+  mark: string
+}
+
 type JianpuParsedNote = {
   "measure-type": "note"
+  noteOrRest: 'note' | 'rest'
   duration: number
   type: string
   jianpuNumber: string
@@ -17,4 +23,4 @@ type JianpuParsedNote = {
   slash?: boolean
 }
 
-export type { MeasureAttribute, JianpuParsedNote }
+export type { MeasureAttribute, JianpuParsedNote, RehearsalMark }
