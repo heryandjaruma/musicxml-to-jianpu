@@ -210,11 +210,11 @@ function createNoteElement(
   }
 
   if (octave !== undefined) {
-    const octaveOffsetY = octave > 0 ? -8 : 8
+    const octaveOffsetY = octave > 0 ? -12 : 10
     const octaveElement = createSVGElement('circle', {
       cx: boundsWidth / 2,
       cy: boundsHeight / 2 + octaveOffsetY,
-      r: 1.2,
+      r: 1.3,
       fill: 'black'
     })
     g.appendChild(octaveElement)
@@ -232,7 +232,7 @@ function createNoteElement(
     })
     const dotElement = createSVGElement('circle', {
       cx: boundsWidth / 2,
-      cy: boundsHeight / 2 * 1.5,
+      cy: boundsHeight / 2 * 1.3,
       r: 1,
       fill: 'black'
     })
@@ -249,7 +249,7 @@ function createNoteElement(
     })
     const dotElement = createSVGElement('circle', {
       cx: boundsWidth / 2,
-      cy: boundsHeight / 2 * 1.5,
+      cy: boundsHeight / 2 * 1.3,
       r: 1,
       fill: 'black'
     })

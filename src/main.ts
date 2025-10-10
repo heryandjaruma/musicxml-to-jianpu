@@ -2,7 +2,7 @@ import { createBarLine, createMeasureElement, createNoteElement, createSVG, crea
 import { parseXML } from './parser'
 import type { JianpuParsedNote, MeasureAttribute } from './types'
 
-const xml = await fetch('/nyanyian_2.musicxml')
+const xml = await fetch('/nyanyian_1.musicxml')
 const xmlData = await xml.text()
 const parsedXML = parseXML(xmlData)
 
