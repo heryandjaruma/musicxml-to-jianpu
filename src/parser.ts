@@ -1,5 +1,5 @@
-import xml2js, { parseString } from 'xml2js'
-import { JianpuParsedNote, MeasureAttribute } from './types'
+import xml2js from 'xml2js'
+import type { JianpuParsedNote, MeasureAttribute } from './types'
 
 /**
  * Parse the MusicXML file and extract measures in its
@@ -109,7 +109,6 @@ function convertToJianpu(
 }
 
 async function parseXML(xmlData: string) {
-
   const measures = await getMeasures(xmlData)
 
   let attribute: MeasureAttribute = {
@@ -168,4 +167,4 @@ async function parseXML(xmlData: string) {
 }
 
 
-export { getMeasures, convertToJianpu }
+export { getMeasures, convertToJianpu, parseXML }

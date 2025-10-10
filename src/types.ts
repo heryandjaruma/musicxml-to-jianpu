@@ -13,4 +13,4 @@ type JianpuParsedNote = {
   dot?: boolean
 }
 
-export { MeasureAttribute, JianpuParsedNote }
+export type { MeasureAttribute, JianpuParsedNote }
