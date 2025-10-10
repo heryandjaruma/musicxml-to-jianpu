@@ -1,4 +1,4 @@
-import xml2js from 'xml2js'
+import { XMLParser } from 'fast-xml-parser'
 import type { JianpuParsedNote, MeasureAttribute } from './types'
 
 /**
@@ -6,15 +6,18 @@ import type { JianpuParsedNote, MeasureAttribute } from './types'
  * original form and orders.
  * @returns {Array} Array of measures in their original order.
  */
-async function getMeasures(xmlData: string) {
-  const result = await xml2js.parseStringPromise(xmlData, {
-    explicitChildren: true,
-    preserveChildrenOrder: true,
-    charsAsChildren: true
+function getMeasures(xmlData: string) {
+  const parser = new XMLParser({
+    ignoreAttributes: false,
+    attributeNamePrefix: '@_',
+    textNodeName: '#text',
+    parseTagValue: false
   })
+  
+  const result = parser.parse(xmlData)
   const partwise = result['score-partwise']
-  const part = partwise['part'][0]
-  const measures = part['measure']
+  const part = partwise['part']
+  const measures = Array.isArray(part.measure) ? part.measure : [part.measure]
   return measures
 }
 
@@ -55,29 +58,18 @@ function convertToJianpu(
     'B': 11
   }
 
-  // Calculate absolute pitch in semitones (including octave)
   const stepInSemitone = SEMITONES[step] + parseInt((alter ?? 0).toString())
   const absolutePitch = parsedOctave * 12 + stepInSemitone
 
-  // Get key signature info
   let keyFifthsInAlphabet = CIRCLE_OF_FIFTHS[parseInt(keyFifths)]
   let keyFifthsInSemitone = SEMITONES[keyFifthsInAlphabet]
 
-  console.log(`Step: ${step}, Alteration: ${alter}, Step in Semitones: ${stepInSemitone}`)
-
-  // Transpose to C by subtracting the key offset
   let transposedAbsolutePitch = absolutePitch - keyFifthsInSemitone
-
-  // Now extract the transposed value within an octave (0-11)
-  // Using modulo to wrap around properly
   let transposedValue = ((transposedAbsolutePitch % 12) + 12) % 12
 
-  // Calculate octave difference from the reference octave (usually octave 4 or 5)
-  const referenceOctave = 4// Adjust based on your needs
-  const referenceAbsolutePitch = referenceOctave * 12 // C4 = 48 semitones from C0
+  const referenceOctave = 4
+  const referenceAbsolutePitch = referenceOctave * 12
   const octaveDifference = Math.floor((transposedAbsolutePitch - referenceAbsolutePitch) / 12)
-
-  console.log(`Absolute pitch: ${absolutePitch}, Transposed absolute: ${transposedAbsolutePitch}, Octave diff: ${octaveDifference}`)
 
   const JIANPU_BASE: Record<number, string> = {
     0: '1',
@@ -95,7 +87,7 @@ function convertToJianpu(
   }
 
   let jianpuBase = JIANPU_BASE[transposedValue]
-  let jianpuOctave = 0 // 1 for 1 dot, -2 for 2 dots below, etc.
+  let jianpuOctave = 0
   if (octaveDifference < 0) {
     jianpuOctave = octaveDifference
   } else if (octaveDifference > 0) {
@@ -108,8 +100,8 @@ function convertToJianpu(
   }
 }
 
-async function parseXML(xmlData: string) {
-  const measures = await getMeasures(xmlData)
+function parseXML(xmlData: string) {
+  const measures = getMeasures(xmlData)
 
   let attribute: MeasureAttribute = {
     "beats": 0,
@@ -119,52 +111,61 @@ async function parseXML(xmlData: string) {
   }
 
   const notes: JianpuParsedNote[] = []
-
   let elementIndex = 0
+
   for (const measure of measures) {
-    for (const element of measure.$$) {
-      if (element['#name'] === 'attributes') {
-        if (element.divisions) {
-          attribute.divisions = element.divisions[0]._;
-        }
-        if (element.key?.[0]?.fifths) {
-          attribute.key = element.key[0].fifths[0]._;
-        }
-        if (element.time?.[0]?.beats?.[0] && element.time[0]["beat-type"]?.[0]) {
-          attribute.beats = element.time[0].beats[0]._;
-          attribute["beat-type"] = element.time[0]["beat-type"][0]._;
-        }
+    // Process attributes
+    if (measure.attributes) {
+      const attrs = measure.attributes
+      if (attrs.divisions) {
+        attribute.divisions = attrs.divisions
       }
-      else if (element['#name'] === 'note') {
+      if (attrs.key?.fifths) {
+        attribute.key = attrs.key.fifths
+      }
+      if (attrs.time?.beats && attrs.time['beat-type']) {
+        attribute.beats = attrs.time.beats
+        attribute['beat-type'] = attrs.time['beat-type']
+      }
+    }
+
+    // Process notes
+    if (measure.note) {
+      const noteElements = Array.isArray(measure.note) ? measure.note : [measure.note]
+      
+      for (const element of noteElements) {
         let note: JianpuParsedNote = {
           type: "",
           jianpuNumber: "",
           index: 0
-        };
-        if (element.type) {
-          const type = element.type[0]._
-          note.type = type
         }
-        if (element.dot) {
-          console.log('dot found')
+
+        if (element.type) {
+          note.type = element.type
+        }
+        
+        if (element.dot !== undefined) {
           note.dot = true
         }
+        
         if (element.pitch) {
-          const step = element.pitch[0].step[0]._
-          const alter = element.pitch[0].alter?.[0]._ || '0'
-          const octave = element.pitch[0].octave[0]._
+          const step = element.pitch.step
+          const alter = element.pitch.alter || '0'
+          const octave = element.pitch.octave
 
           const { jianpuBase, jianpuOctave } = convertToJianpu(step, alter, attribute.key, octave)
           note.jianpuNumber = jianpuBase
           jianpuOctave && (note.octave = jianpuOctave)
         }
+        
         note.index = elementIndex
         notes.push(note)
         elementIndex += 1
       }
     }
   }
-}
 
+  return { notes, attribute }
+}
 
 export { getMeasures, convertToJianpu, parseXML }
