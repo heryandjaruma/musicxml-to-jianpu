@@ -1,6 +1,6 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DEFAULT_ELEMENT_BOUND_WIDTH = 50;
-const DEFAULT_ELEMENT_BOUND_HEIGHT = 30;
+const DEFAULT_ELEMENT_BOUND_WIDTH = 16;
+const DEFAULT_ELEMENT_BOUND_HEIGHT = 16;
 
 function createSVGElement(type: any, attributes: Record<string, string | number>) {
   const element = document.createElementNS(SVG_NS, type);
@@ -86,4 +86,65 @@ function createMeasureElement(
   return g
 }
 
-export { createSVG, createSVGElement, SVG_NS, createMeasureElement };
+function createNoteElement(
+  element: any,
+  x: number = 0, 
+  y: number = 0,
+  boundsWidth: number = DEFAULT_ELEMENT_BOUND_WIDTH,
+  boundsHeight: number = DEFAULT_ELEMENT_BOUND_HEIGHT
+) {
+  const jianpuNumber = element.jianpuNumber
+  const octave = element.octave
+  const dot = element.dot
+
+  const bounds = createSVGElement('rect', {
+    x: 0,
+    y: 0,
+    width: boundsWidth,
+    height: boundsHeight,
+    fill: 'none',
+  })
+
+  const g = createSVGElement('g', {
+    transform: `translate(${x}, ${y})`
+  })
+
+  const jianpuElement = createSVGElement('text', {
+    x: boundsWidth / 2,
+    y: boundsHeight / 2,
+    'font-size': 16,
+    'font-family': 'Arial',
+    fill: 'black',
+    'text-anchor': 'middle',
+    'dominant-baseline': 'middle'
+  })
+  jianpuElement.textContent = `${jianpuNumber}`
+
+  g.appendChild(bounds)
+  g.appendChild(jianpuElement)
+
+  if (octave !== undefined) {
+    const octaveOffsetY = octave > 0 ? -10 : 10
+    const octaveElement = createSVGElement('circle', {
+      cx: boundsWidth / 2,
+      cy: boundsHeight / 2 + octaveOffsetY,
+      r: 1.2,
+      fill: 'black'
+    })
+    g.appendChild(octaveElement)
+  }
+
+  if (dot) {
+    const dotElement = createSVGElement('circle', {
+      cx: boundsWidth - 5,
+      cy: boundsHeight / 2,
+      r: 3,
+      fill: 'black'
+    })
+    g.appendChild(dotElement)
+  }
+
+  return g
+}
+
+export { createSVG, createSVGElement, SVG_NS, createMeasureElement, createNoteElement, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH };

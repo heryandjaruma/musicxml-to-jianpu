@@ -1,7 +1,7 @@
-import { createMeasureElement, createSVG, createSVGElement } from './drawer'
+import { createMeasureElement, createNoteElement, createSVG, createSVGElement, DEFAULT_ELEMENT_BOUND_WIDTH } from './drawer'
 import { parseXML } from './parser'
 
-const xml = await fetch('/nyanyian_2.musicxml')
+const xml = await fetch('/nyanyian_1.musicxml')
 const xmlData = await xml.text()
 const parsedXML = parseXML(xmlData)
 
@@ -20,11 +20,17 @@ if (svgContainer) {
 
 const paddingX = 10
 const paddingY = 10
+let elementIndex = 0
+
 const elementsGroup = createSVGElement('g', {
     transform: `translate(${paddingX}, ${paddingY})`
 })
 svg.appendChild(elementsGroup)
-const measureElement = createMeasureElement(parsedXML.elements.at(0))
+const measureElement = createMeasureElement(parsedXML.elements.at(0), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)
 elementsGroup.appendChild(measureElement)
+elementIndex++
 
-console.log('Parsed XML:', parsedXML.elements.at(0))
+const noteElement = createNoteElement(parsedXML.elements.at(3), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)
+elementsGroup.appendChild(noteElement)
+
+console.log('Parsed XML:', parsedXML.elements)
