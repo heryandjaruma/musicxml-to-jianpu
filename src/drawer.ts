@@ -92,10 +92,12 @@ function createNoteElement(
   y: number = 0,
   boundsWidth: number = DEFAULT_ELEMENT_BOUND_WIDTH,
   boundsHeight: number = DEFAULT_ELEMENT_BOUND_HEIGHT
-) {
+): HTMLElement[] {
   const jianpuNumber = element.jianpuNumber
   const octave = element.octave
   const dot = element.dot
+  const slash = element.slash
+  const type = element.type
 
   const bounds = createSVGElement('rect', {
     x: 0,
@@ -123,6 +125,18 @@ function createNoteElement(
   g.appendChild(bounds)
   g.appendChild(jianpuElement)
 
+  if (slash) {
+    const slashElement = createSVGElement('line', {
+      x1: (boundsWidth / 4),
+      y1: (boundsHeight / 4) * 3.5,
+      x2: (boundsWidth / 4) * 3.2,
+      y2: (boundsHeight / 4) - 4,
+      stroke: 'black',
+      'stroke-width': 1
+    })
+    g.appendChild(slashElement)
+  }
+
   if (octave !== undefined) {
     const octaveOffsetY = octave > 0 ? -10 : 10
     const octaveElement = createSVGElement('circle', {
@@ -144,7 +158,20 @@ function createNoteElement(
     g.appendChild(dotElement)
   }
 
-  return g
+  // draw lines above the number for note type
+  if (type === 'eighth') {
+    const line1 = createSVGElement('line', {
+      x1: 0,
+      y1: -4,
+      x2: boundsWidth,
+      y2: -4,
+      stroke: 'black',
+      'stroke-width': 1
+    })
+    g.appendChild(line1)
+  }
+
+  return [g]
 }
 
 export { createSVG, createSVGElement, SVG_NS, createMeasureElement, createNoteElement, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH };

@@ -26,7 +26,7 @@ function convertToJianpu(
   alter: number,
   keyFifths: string,
   octave: string
-): { jianpuBase: string, jianpuOctave: number } {
+): { jianpuBase: string, jianpuOctave: number, slashed: boolean } {
   let parsedOctave = parseInt(octave)
   const CIRCLE_OF_FIFTHS: Record<number, string> = {
     [-6]: 'F#',
@@ -73,18 +73,19 @@ function convertToJianpu(
 
   const JIANPU_BASE: Record<number, string> = {
     0: '1',
-    1: '1' + '\u0338',
+    1: '1',
     2: '2',
-    3: '2' + '\u0338',
+    3: '2',
     4: '3',
     5: '4',
-    6: '4' + '\u0338',
+    6: '4',
     7: '5',
-    8: '5' + '\u0338',
+    8: '5',
     9: '6',
-    10: '6' + '\u0338',
+    10: '6',
     11: '7',
   }
+  const SLASH_FOR = [1, 3, 6, 8, 10] // semitone index that should have a slash
 
   let jianpuBase = JIANPU_BASE[transposedValue]
   let jianpuOctave = 0
@@ -96,7 +97,8 @@ function convertToJianpu(
 
   return {
     jianpuBase,
-    jianpuOctave: jianpuOctave
+    jianpuOctave: jianpuOctave,
+    slashed: SLASH_FOR.includes(transposedValue)
   }
 }
 
@@ -156,9 +158,10 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
           const alter = element.pitch.alter || '0'
           const octave = element.pitch.octave
 
-          const { jianpuBase, jianpuOctave } = convertToJianpu(step, alter, attribute.key, octave)
+          const { jianpuBase, jianpuOctave, slashed } = convertToJianpu(step, alter, attribute.key, octave)
           note.jianpuNumber = jianpuBase
           jianpuOctave && (note.octave = jianpuOctave)
+          slashed && (note.slash = true)
         }
 
         note.index = elementIndex

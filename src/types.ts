@@ -13,6 +13,7 @@ type JianpuParsedNote = {
   index: number
   octave?: number
   dot?: boolean
+  slash?: boolean
 }
 
 export type { MeasureAttribute, JianpuParsedNote }

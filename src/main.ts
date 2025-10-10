@@ -30,7 +30,13 @@ const measureElement = createMeasureElement(parsedXML.elements.at(0), elementInd
 elementsGroup.appendChild(measureElement)
 elementIndex++
 
-const noteElement = createNoteElement(parsedXML.elements.at(3), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)
-elementsGroup.appendChild(noteElement)
+const noteElement = createNoteElement(parsedXML.elements.at(1), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)
+elementIndex++
+elementsGroup.appendChild(noteElement[0])
+
+const noteElement1 = createNoteElement(parsedXML.elements.at(2), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)
+elementIndex++
+elementsGroup.appendChild(noteElement1[0])
+
 
 console.log('Parsed XML:', parsedXML.elements)
