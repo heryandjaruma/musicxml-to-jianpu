@@ -9,7 +9,7 @@ const parsedXML = parseXML(xmlData)
 const svg = createSVG(800, 600)
 const svgContainer = document.getElementById('jianpu')
 if (svgContainer) {
-  svgContainer.appendChild(svg)
+    svgContainer.appendChild(svg)
 }
 
 // const shape = createSVGElement('circle', {
@@ -28,18 +28,19 @@ const elementsGroup = createSVGElement('g', {
 })
 svg.appendChild(elementsGroup)
 const measureElement = createMeasureElement(
-    parsedXML.elements.at(0) as MeasureAttribute,
     parsedXML.elements.at(0), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)
 elementsGroup.appendChild(measureElement)
 elementIndex++
 
-const noteElement = createNoteElement(parsedXML.elements.at(1), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)
-elementIndex++
-elementsGroup.appendChild(noteElement[0])
+for (const note of createNoteElement(parsedXML.elements.at(0) as MeasureAttribute, parsedXML.elements.at(1), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)) {
+    elementsGroup.appendChild(note)
+    elementIndex++
+}
 
-const noteElement1 = createNoteElement(parsedXML.elements.at(2), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)
-elementIndex++
-elementsGroup.appendChild(noteElement1[0])
+for (const note of createNoteElement(parsedXML.elements.at(9) as MeasureAttribute, parsedXML.elements.at(9), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)) {
+    elementsGroup.appendChild(note)
+    elementIndex++
+}
 
 
 console.log('Parsed XML:', parsedXML.elements)

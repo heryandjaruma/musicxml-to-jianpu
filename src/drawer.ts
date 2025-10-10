@@ -27,10 +27,20 @@ function createSVG(width: number, height: number) {
   return svg;
 }
 
+function createEightNoteLine(boundsWidth: number) {
+  return createSVGElement('line', {
+    x1: 0,
+    y1: -4,
+    x2: boundsWidth,
+    y2: -4,
+    stroke: 'black',
+    'stroke-width': 1
+  })
+}
+
 function createMeasureElement(
-  currrentAttribute: MeasureAttribute,
   element: any,
-  x: number = 0, 
+  x: number = 0,
   y: number = 0,
   boundsWidth: number = DEFAULT_ELEMENT_BOUND_WIDTH,
   boundsHeight: number = DEFAULT_ELEMENT_BOUND_HEIGHT,
@@ -90,23 +100,22 @@ function createMeasureElement(
 }
 
 function createNoteElement(
+  currrentAttribute: MeasureAttribute,
   element: any,
-  x: number = 0, 
+  x: number = 0,
   y: number = 0,
   boundsWidth: number = DEFAULT_ELEMENT_BOUND_WIDTH,
   boundsHeight: number = DEFAULT_ELEMENT_BOUND_HEIGHT
 ): HTMLElement[] {
-
-  // do checking if this element will have 1 group element or more
-  //
-
-
-
   const jianpuNumber = element.jianpuNumber
   const octave = element.octave
   const dot = element.dot
   const slash = element.slash
   const type = element.type
+  const duration = element.duration
+  const divisions = currrentAttribute.divisions
+
+  const groups: HTMLElement[] = []
 
   const bounds = createSVGElement('rect', {
     x: 0,
@@ -157,30 +166,32 @@ function createNoteElement(
     g.appendChild(octaveElement)
   }
 
-  if (dot) {
-    const dotElement = createSVGElement('circle', {
-      cx: boundsWidth - 5,
-      cy: boundsHeight / 2,
-      r: 3,
-      fill: 'black'
-    })
-    g.appendChild(dotElement)
-  }
-
   // draw lines above the number for note type
   if (type === 'eighth') {
-    const line1 = createSVGElement('line', {
-      x1: 0,
-      y1: -4,
-      x2: boundsWidth,
-      y2: -4,
-      stroke: 'black',
-      'stroke-width': 1
-    })
-    g.appendChild(line1)
+    g.appendChild(createEightNoteLine(boundsWidth))
   }
 
-  return [g]
+
+  groups.push(g)
+
+
+
+  // check for extended notes
+  if (dot) {
+    const group = createSVGElement('g', {
+      transform: `translate(${x + boundsWidth}, ${y})`
+    })
+    const dotElement = createSVGElement('circle', {
+      cx: 2,
+      cy: boundsHeight / 2 * 1.5,
+      r: 1,
+      fill: 'black'
+    })
+    group.appendChild(dotElement)
+    groups.push(group)
+  }
+
+  return groups
 }
 
 export { createSVG, createSVGElement, SVG_NS, createMeasureElement, createNoteElement, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH };
