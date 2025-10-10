@@ -18,6 +18,13 @@ if (svgContainer) {
 // })
 // svg.appendChild(shape)
 
+const paddingX = 10
+const paddingY = 10
+const elementsGroup = createSVGElement('g', {
+    transform: `translate(${paddingX}, ${paddingY})`
+})
+svg.appendChild(elementsGroup)
+const measureElement = createMeasureElement(parsedXML.elements.at(0))
+elementsGroup.appendChild(measureElement)
+
 console.log('Parsed XML:', parsedXML.elements.at(0))
-const measureElement = createMeasureElement(parsedXML.elements.at(0), 20, 20)
-svg.appendChild(measureElement)
