@@ -37,7 +37,7 @@ for (const note of createNoteElement(parsedXML.elements.at(0) as MeasureAttribut
     elementIndex++
 }
 
-for (const note of createNoteElement(parsedXML.elements.at(47) as MeasureAttribute, parsedXML.elements.at(47), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)) {
+for (const note of createNoteElement(parsedXML.elements.at(46) as MeasureAttribute, parsedXML.elements.at(46), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)) {
     elementsGroup.appendChild(note)
     elementIndex++
 }

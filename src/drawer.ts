@@ -54,6 +54,24 @@ function createSixteenthNoteLine(boundsWidth: number) {
   return group
 }
 
+function createNoteLine(group: SVGGElement, type: string, boundsWidth: number) {
+  if (type === 'eighth') {
+    group.appendChild(createEightNoteLine(boundsWidth))
+  } else if (type === '16th') {
+    group.appendChild(createSixteenthNoteLine(boundsWidth))
+  }
+  return null
+}
+
+function getSubnoteType(type: string) {
+  if (type === 'quarter') {
+    return 'eighth'
+  }
+  if (type === 'eighth') {
+    return '16th'
+  }
+}
+
 function createMeasureElement(
   element: any,
   x: number = 0,
@@ -183,15 +201,7 @@ function createNoteElement(
   }
 
   // draw lines above the number for note type
-  if (type === 'eighth') {
-    g.appendChild(createEightNoteLine(boundsWidth))
-  } else if (type === '16th') {
-    g.appendChild(createSixteenthNoteLine(boundsWidth))
-  }
-
-
-  groups.push(g)
-
+  groups.push(createNoteLine(g, type, boundsWidth) || g)
 
 
   // check for extended notes
@@ -200,12 +210,16 @@ function createNoteElement(
       transform: `translate(${x + boundsWidth}, ${y})`
     })
     const dotElement = createSVGElement('circle', {
-      cx: 2,
+      cx: boundsWidth / 2,
       cy: boundsHeight / 2 * 1.5,
       r: 1,
       fill: 'black'
     })
+
+    const lines = createNoteLine(group, getSubnoteType(type) || type, boundsWidth)
+
     group.appendChild(dotElement)
+    group.appendChild(lines || createSVGElement('g', {}))
     groups.push(group)
   }
 
