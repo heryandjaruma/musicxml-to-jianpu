@@ -1,4 +1,5 @@
 type MeasureAttribute = {
+  "measure-type": "attribute",
   "beats": number,
   "beat-type": number,
   "divisions": number,
@@ -6,6 +7,7 @@ type MeasureAttribute = {
 }
 
 type JianpuParsedNote = {
+  "measure-type": "note"
   type: string
   jianpuNumber: string
   index: number

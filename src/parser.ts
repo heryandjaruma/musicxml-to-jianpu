@@ -13,7 +13,7 @@ function getMeasures(xmlData: string) {
     textNodeName: '#text',
     parseTagValue: false
   })
-  
+
   const result = parser.parse(xmlData)
   const partwise = result['score-partwise']
   const part = partwise['part']
@@ -103,14 +103,15 @@ function convertToJianpu(
 function parseXML(xmlData: string) {
   const measures = getMeasures(xmlData)
 
-  let attribute: MeasureAttribute = {
+  const attribute: MeasureAttribute = {
+    "measure-type": "attribute",
     "beats": 0,
     "beat-type": 0,
     "divisions": 0,
     "key": ""
   }
 
-  const notes: JianpuParsedNote[] = []
+  const parsedElements: (JianpuParsedNote | MeasureAttribute)[] = []
   let elementIndex = 0
 
   for (const measure of measures) {
@@ -127,14 +128,16 @@ function parseXML(xmlData: string) {
         attribute.beats = attrs.time.beats
         attribute['beat-type'] = attrs.time['beat-type']
       }
+      parsedElements.push(attribute)
     }
 
     // Process notes
     if (measure.note) {
       const noteElements = Array.isArray(measure.note) ? measure.note : [measure.note]
-      
+
       for (const element of noteElements) {
         let note: JianpuParsedNote = {
+          "measure-type": "note",
           type: "",
           jianpuNumber: "",
           index: 0
@@ -143,11 +146,11 @@ function parseXML(xmlData: string) {
         if (element.type) {
           note.type = element.type
         }
-        
+
         if (element.dot !== undefined) {
           note.dot = true
         }
-        
+
         if (element.pitch) {
           const step = element.pitch.step
           const alter = element.pitch.alter || '0'
@@ -157,15 +160,15 @@ function parseXML(xmlData: string) {
           note.jianpuNumber = jianpuBase
           jianpuOctave && (note.octave = jianpuOctave)
         }
-        
+
         note.index = elementIndex
-        notes.push(note)
+        parsedElements.push(note)
         elementIndex += 1
       }
     }
   }
 
-  return { notes, attribute }
+  return { elements: parsedElements }
 }
 
 export { getMeasures, convertToJianpu, parseXML }
