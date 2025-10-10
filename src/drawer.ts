@@ -38,6 +38,22 @@ function createEightNoteLine(boundsWidth: number) {
   })
 }
 
+function createSixteenthNoteLine(boundsWidth: number) {
+  const group = createSVGElement('g', {})
+  const line1 = createEightNoteLine(boundsWidth)
+  const line2 = createSVGElement('line', {
+    x1: 0,
+    y1: -6,
+    x2: boundsWidth,
+    y2: -6,
+    stroke: 'black',
+    'stroke-width': 1
+  })
+  group.appendChild(line1)
+  group.appendChild(line2)
+  return group
+}
+
 function createMeasureElement(
   element: any,
   x: number = 0,
@@ -169,6 +185,8 @@ function createNoteElement(
   // draw lines above the number for note type
   if (type === 'eighth') {
     g.appendChild(createEightNoteLine(boundsWidth))
+  } else if (type === '16th') {
+    g.appendChild(createSixteenthNoteLine(boundsWidth))
   }
 
 

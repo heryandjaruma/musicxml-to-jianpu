@@ -2,7 +2,7 @@ import { createMeasureElement, createNoteElement, createSVG, createSVGElement, D
 import { parseXML } from './parser'
 import type { MeasureAttribute } from './types'
 
-const xml = await fetch('/nyanyian_1.musicxml')
+const xml = await fetch('/nyanyian_2.musicxml')
 const xmlData = await xml.text()
 const parsedXML = parseXML(xmlData)
 
@@ -37,7 +37,7 @@ for (const note of createNoteElement(parsedXML.elements.at(0) as MeasureAttribut
     elementIndex++
 }
 
-for (const note of createNoteElement(parsedXML.elements.at(9) as MeasureAttribute, parsedXML.elements.at(9), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)) {
+for (const note of createNoteElement(parsedXML.elements.at(47) as MeasureAttribute, parsedXML.elements.at(47), elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)) {
     elementsGroup.appendChild(note)
     elementIndex++
 }
