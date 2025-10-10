@@ -1,4 +1,4 @@
-import type { MeasureAttribute } from "./types";
+import type { JianpuParsedNote, MeasureAttribute } from "./types";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const DEFAULT_ELEMENT_BOUND_WIDTH = 16;
@@ -134,20 +134,17 @@ function createMeasureElement(
 }
 
 function createNoteElement(
-  currrentAttribute: MeasureAttribute,
-  element: any,
+  element: JianpuParsedNote,
   x: number = 0,
   y: number = 0,
   boundsWidth: number = DEFAULT_ELEMENT_BOUND_WIDTH,
   boundsHeight: number = DEFAULT_ELEMENT_BOUND_HEIGHT
-): HTMLElement[] {
+): {elements: HTMLElement[], durationPassed: number} {
   const jianpuNumber = element.jianpuNumber
   const octave = element.octave
   const dot = element.dot
   const slash = element.slash
   const type = element.type
-  const duration = element.duration
-  const divisions = currrentAttribute.divisions
 
   const groups: HTMLElement[] = []
 
@@ -223,7 +220,18 @@ function createNoteElement(
     groups.push(group)
   }
 
-  return groups
+  return { elements: groups, durationPassed: element.duration}
 }
 
-export { createSVG, createSVGElement, SVG_NS, createMeasureElement, createNoteElement, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH };
+function createBarLine(x: number, y: number, height: number) {
+  return createSVGElement('line', {
+    x1: x,
+    y1: y,
+    x2: x,
+    y2: y + height,
+    stroke: 'black',
+    'stroke-width': 1
+  })
+}
+
+export { createSVG, createSVGElement, SVG_NS, createMeasureElement, createNoteElement, createBarLine, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH };

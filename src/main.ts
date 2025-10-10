@@ -1,4 +1,4 @@
-import { createMeasureElement, createNoteElement, createSVG, createSVGElement, DEFAULT_ELEMENT_BOUND_WIDTH } from './drawer'
+import { createBarLine, createMeasureElement, createNoteElement, createSVG, createSVGElement, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH } from './drawer'
 import { parseXML } from './parser'
 import type { MeasureAttribute } from './types'
 
@@ -22,25 +22,44 @@ if (svgContainer) {
 const paddingX = 10
 const paddingY = 10
 
-let elementIndex = 0
 
 const elementsGroup = createSVGElement('g', {
     transform: `translate(${paddingX}, ${paddingY})`
 })
 svg.appendChild(elementsGroup)
 
+let elementIndexX = 0
+let elementIndexY = 0
+let maxUnitCountInABar: number = 0;
+let currentMeasureTotal: number = 0;
+
 for (const parsedElement of parsedXML.elements) {
     if (parsedElement['measure-type'] === 'attribute') {
+        const attribute = parsedElement as MeasureAttribute;
+        maxUnitCountInABar = attribute.beats * attribute.divisions
+
         const measureElement = createMeasureElement(
-            parsedElement as MeasureAttribute, elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)
+            attribute, elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH)
         elementsGroup.appendChild(measureElement)
-        elementIndex++
+        elementIndexX++
     }
     else if (parsedElement['measure-type'] === 'note') {
-        for (const note of createNoteElement(parsedXML.elements.at(0) as MeasureAttribute, parsedElement, elementIndex * DEFAULT_ELEMENT_BOUND_WIDTH)) {
+        const {elements, durationPassed} = createNoteElement(parsedElement, elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH);
+        currentMeasureTotal += durationPassed;
+        for (const note of elements) {
             elementsGroup.appendChild(note)
-            elementIndex++
+            elementIndexX++
         }
+    }
+
+    if (currentMeasureTotal >= maxUnitCountInABar && maxUnitCountInABar > 0) {
+        elementsGroup.appendChild(createBarLine(
+            elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH + (DEFAULT_ELEMENT_BOUND_WIDTH / 2),
+            0,
+            DEFAULT_ELEMENT_BOUND_HEIGHT
+        ))
+        elementIndexX++
+        currentMeasureTotal = 0
     }
 }
 
