@@ -1,3 +1,12 @@
+/**
+ * XML will be parsed into these types:
+ * 1. MeasureAttribute: attributes of a measure like time signature, key signature, etc
+ * 2. JianpuParsedNote: a note in jianpu notation
+ * 3. RehearsalMark: rehearsal mark like Verse, Chorus, etc
+ * 
+ * `index` is used to keep track of the order of elements in the main parsed elements
+ */
+
 type MeasureAttribute = {
   "measure-type": "attribute",
   "beats": number,

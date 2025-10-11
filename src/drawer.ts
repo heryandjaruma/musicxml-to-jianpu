@@ -173,6 +173,7 @@ function createNoteElement(
   const groups: HTMLElement[] = []
 
   if (element.noteOrRest === 'rest') {
+    console.log('rest found')
     const bounds = createSVGElement('rect', {
       x: 0,
       y: 0,
@@ -196,6 +197,7 @@ function createNoteElement(
 
     g.appendChild(bounds)
     g.appendChild(jianpuElement)
+    groups.push(g)
   } else {
     // create bounds and group
     const bounds = createSVGElement('rect', {
