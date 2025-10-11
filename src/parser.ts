@@ -200,6 +200,11 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
           note.dot = true
         }
 
+        // check if a note has fermata
+        if (element.notations?.fermata) {
+          note.fermata = true
+        }
+
         // check if note is tied
         if (element.tie) {
           note.tied = element.tie['@_type']

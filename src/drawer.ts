@@ -2,7 +2,7 @@ import type { JianpuParsedNote, MeasureAttribute, RehearsalMark } from "./types"
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const DEFAULT_ELEMENT_BOUND_WIDTH = 20;
-const DEFAULT_ELEMENT_BOUND_HEIGHT = 36;
+const DEFAULT_ELEMENT_BOUND_HEIGHT = 50;
 
 function createSVGElement(type: any, attributes: Record<string, string | number>) {
   const element = document.createElementNS(SVG_NS, type);
@@ -218,7 +218,11 @@ function createNoteElement(
     group.appendChild(bounds)
     group.appendChild(dotElement)
     groups.push(group)
+
+    // draw lines above the number for note type
+    groups.push(createNoteLine(group, type, boundsWidth, boundsHeight) || group)
   }
+  // when note is a normal note
   else {
     // create bounds and group
     const bounds = createSVGElement('rect', {
@@ -286,7 +290,7 @@ function createNoteElement(
       const actualNotes = element.timeModification.actualNotes
       const normalNotes = element.timeModification.normalNotes
 
-      // add 3 above lines
+      // add number above lines
       const bounds = createSVGElement('rect', {
         x: 0,
         y: 0,
@@ -300,7 +304,7 @@ function createNoteElement(
 
       const textElement = createSVGElement('text', {
         x: boundsWidth / 2,
-        y: -4,
+        y: boundsHeight / 10,
         'font-size': 10,
         'font-family': 'Arial',
         fill: 'black',
@@ -365,7 +369,45 @@ function createNoteElement(
   }
 
 
+  // if note has fermata
+  if (element.fermata) {
+    const fermataGroup = createSVGElement('g', {
+      transform: `translate(${currentX}, ${y - 6})` // position above note
+    })
 
+    const path = createSVGElement('path', {
+      d: 'M7.50024 5.19543C8.25068 5.19557 8.84974 5.78058 8.84985 6.49036C8.84985 7.20023 8.25074 7.78514 7.50024 7.78528C6.74962 7.78528 6.15063 7.20031 6.15063 6.49036C6.15075 5.78049 6.74969 5.19543 7.50024 5.19543ZM7.50024 0.214966C11.1606 0.215133 14.1056 3.73088 14.7571 7.76477C14.7048 7.7766 14.6305 7.78526 14.5481 7.78528C14.4572 7.78528 14.3687 7.77619 14.3059 7.76086C14.2869 7.75622 14.2736 7.75003 14.2639 7.74622C13.4578 4.83402 11.3668 2.04419 7.50024 2.04407C3.63346 2.04407 1.54171 4.83392 0.735596 7.74622C0.725877 7.75002 0.712483 7.75626 0.693604 7.76086C0.630842 7.77615 0.543128 7.78526 0.452393 7.78528C0.369661 7.78528 0.294766 7.77668 0.242432 7.76477C0.893865 3.73076 3.8397 0.214966 7.50024 0.214966Z',
+      fill: 'black',
+      stroke: 'white',
+      'stroke-width': 0.1,
+    })
+
+
+    // const fermataScaled = createSVGElement('g', {
+    //   transform: `scale(0.25) translate(0, 0)` // scale down and center
+    // })
+
+    // const fermataPath2 = createSVGElement('path', {
+    //   d: 'M 15,467.36218 C 35,332.36218 130,212.36218 250,212.36218 C 370,212.36218 465,332.36218 485,467.36218 C 486,472.36218 461,472.36218 460,467.36218 C 435,372.36218 370,282.36218 250,282.36218 C 130,282.36218 65,372.36218 40,467.36218 C 39,472.36218 14,472.36218 15,467.36218 z',
+    //   transform: 'matrix(0.117858,0,0,0.117873,-70, -50)',
+    //   fill: 'black'
+    // })
+
+    // const dot = createSVGElement('circle', {
+    //   cx: currentX,
+    //   cy: y,
+    //   r: 7,
+    //   fill: 'black',
+    //   transform: 'translate(-421, -50) scale(1)'
+    // })
+
+    // fermataScaled.appendChild(dot)
+    // fermataScaled.appendChild(fermataPath2)
+    // fermataGroup.appendChild(fermataScaled)
+
+    fermataGroup.appendChild(path)
+    groups.push(fermataGroup)
+  }
 
 
   return { elements: groups, durationPassed: element.duration, elementsIndexXPassed: elementIndexX }

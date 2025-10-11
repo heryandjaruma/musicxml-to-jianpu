@@ -37,7 +37,8 @@ type JianpuParsedNote = {
     actualNotes: number
     normalNotes: number
   }
-
+  
+  fermata?: boolean
   tied?: 'start' | 'stop' | 'continue'
 }
 
