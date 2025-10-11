@@ -276,6 +276,48 @@ function createNoteElement(
   currentX += boundsWidth
   elementIndexX++
 
+  // if current note has a modification
+  if (element.timeModification) {
+    const prevNote = originalElementArray.find((e) => e.index === element.index - 1)
+    const nextNote = originalElementArray.find((e) => e.index === element.index + 1)
+
+
+    if (prevNote && prevNote.timeModification && nextNote && nextNote.timeModification) {
+      const actualNotes = element.timeModification.actualNotes
+      const normalNotes = element.timeModification.normalNotes
+
+      // add 3 above lines
+      const bounds = createSVGElement('rect', {
+        x: 0,
+        y: 0,
+        width: boundsWidth,
+        height: boundsHeight,
+        fill: 'none',
+      })
+      const group = createSVGElement('g', {
+        transform: `translate(${currentX - boundsWidth}, ${y})`
+      })
+
+      const textElement = createSVGElement('text', {
+        x: boundsWidth / 2,
+        y: -4,
+        'font-size': 10,
+        'font-family': 'Arial',
+        fill: 'black',
+        'text-anchor': 'middle',
+        'dominant-baseline': 'middle',
+        stroke: 'white',
+        'stroke-width': 3,
+        'paint-order': 'stroke fill'
+      })
+      textElement.textContent = `${actualNotes}`
+
+      group.appendChild(bounds)
+      group.appendChild(textElement)
+      groups.push(group)
+    }
+  }
+
 
   // if current not type is not same as beat type, add dots
   if (attribute["beat-type"] > translateNoteTypeIntoBeatsType(type)) {
@@ -321,6 +363,10 @@ function createNoteElement(
     currentX += boundsWidth
     elementIndexX++
   }
+
+
+
+
 
   return { elements: groups, durationPassed: element.duration, elementsIndexXPassed: elementIndexX }
 }
