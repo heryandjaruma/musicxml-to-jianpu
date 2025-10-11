@@ -1,4 +1,4 @@
-import type { JianpuParsedNote, MeasureAttribute } from "./types";
+import type { JianpuParsedNote, MeasureAttribute, RehearsalMark } from "./types";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const DEFAULT_ELEMENT_BOUND_WIDTH = 20;
@@ -310,4 +310,45 @@ function createBarLine(x: number, y: number, boundsWidth: number, boundsHeight: 
   return g
 }
 
-export { createSVG, createSVGElement, SVG_NS, createMeasureElement, createNoteElement, createBarLine, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH };
+function createRehearsalMarkElement(
+  element: RehearsalMark,
+  x: number,
+  y: number,
+  elementIndexX: number = 0,
+  elementIndexY: number = 0,
+  boundsWidth: number = DEFAULT_ELEMENT_BOUND_WIDTH,
+  boundsHeight: number = DEFAULT_ELEMENT_BOUND_HEIGHT,
+): { element: SVGGElement, elementIndexXPassed: number } {
+  const mark = element.mark
+  const bounds = createSVGElement('rect', {
+    x: 0,
+    y: 0,
+    width: boundsWidth * 3,
+    height: boundsHeight,
+    fill: 'none',
+  })
+
+  const g = createSVGElement('g', {
+    transform: `translate(${x}, ${y})`
+  })
+
+  const markElement = createSVGElement('text', {
+    x: boundsWidth * 3 / 2,
+    y: boundsHeight / 2,
+    'font-size': 13,
+    'font-family': 'Arial',
+    fill: 'black',
+    'font-style': 'italic',
+    'text-anchor': 'middle',
+    'dominant-baseline': 'middle'
+  })
+  markElement.textContent = `Koor :`
+  elementIndexX += 3
+
+  g.appendChild(bounds)
+  g.appendChild(markElement)
+
+  return { element: g, elementIndexXPassed: elementIndexX }
+}
+
+export { createSVG, createSVGElement, SVG_NS, createMeasureElement, createNoteElement, createBarLine, createRehearsalMarkElement, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH };

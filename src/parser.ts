@@ -133,6 +133,21 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
       parsedElements.push(attribute)
     }
 
+    // Process rehearsal marks
+    if (measure.direction) {
+      const directions = Array.isArray(measure.direction) ? measure.direction : [measure.direction]
+
+      for (const direction of directions) {
+        if (direction['direction-type']?.rehearsal) {
+          const rehearsalMark: RehearsalMark = {
+            "measure-type": "rehearsal",
+            mark: direction['direction-type'].rehearsal['#text']
+          }
+          parsedElements.push(rehearsalMark)
+        }
+      }
+    }
+
     // Process notes
     if (measure.note) {
       const noteElements = Array.isArray(measure.note) ? measure.note : [measure.note]
@@ -180,21 +195,6 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
         note.index = elementIndex
         parsedElements.push(note)
         elementIndex += 1
-      }
-    }
-
-    // Process rehearsal marks
-    if (measure.direction) {
-      const directions = Array.isArray(measure.direction) ? measure.direction : [measure.direction]
-
-      for (const direction of directions) {
-        if (direction['direction-type']?.rehearsal) {
-          const rehearsalMark: RehearsalMark = {
-            "measure-type": "rehearsal",
-            mark: direction['direction-type'].rehearsal
-          }
-          parsedElements.push(rehearsalMark)
-        }
       }
     }
   }

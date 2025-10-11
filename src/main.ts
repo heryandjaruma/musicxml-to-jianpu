@@ -1,6 +1,6 @@
-import { createBarLine, createMeasureElement, createNoteElement, createSVG, createSVGElement, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH } from './drawer'
+import { createBarLine, createMeasureElement, createNoteElement, createRehearsalMarkElement, createSVG, createSVGElement, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH } from './drawer'
 import { parseXML } from './parser'
-import type { MeasureAttribute } from './types'
+import type { MeasureAttribute, RehearsalMark } from './types'
 
 const xml = await fetch('/nyanyian_1.musicxml')
 const xmlData = await xml.text()
@@ -29,6 +29,24 @@ let maxUnitCountInABar: number = 0;
 let currentMeasureTotal: number = 0;
 
 for (const parsedElement of parsedXML.elements) {
+  if (parsedElement['measure-type'] === 'rehearsal') {
+    const rehearsalElement = parsedElement as RehearsalMark
+
+    if (rehearsalElement.mark.toLowerCase() !== 'verse') {
+      const { element, elementIndexXPassed } = createRehearsalMarkElement(
+        rehearsalElement,
+        elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH,
+        elementIndexY * DEFAULT_ELEMENT_BOUND_HEIGHT,
+        elementIndexX,
+        elementIndexY,
+        DEFAULT_ELEMENT_BOUND_WIDTH,
+        DEFAULT_ELEMENT_BOUND_HEIGHT,
+      )
+      elementsGroup.appendChild(element)
+      elementIndexX = elementIndexXPassed
+    }
+  }
+
   if (parsedElement['measure-type'] === 'attribute') {
     const attribute = parsedElement as MeasureAttribute;
     currentAttribute = attribute
