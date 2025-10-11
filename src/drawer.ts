@@ -116,7 +116,7 @@ function createMeasureElement(
   })
 
   const beatTypeElement = createSVGElement('text', {
-    x: boundsWidth  / 4 * 3,
+    x: boundsWidth / 4 * 3,
     y: boundsHeight / 4 * 3,
     'font-size': 11,
     'font-family': 'Arial',
@@ -171,59 +171,87 @@ function createNoteElement(
 
   const groups: HTMLElement[] = []
 
-  // create bounds and group
-  const bounds = createSVGElement('rect', {
-    x: 0,
-    y: 0,
-    width: boundsWidth,
-    height: boundsHeight,
-    fill: 'none',
-  })
-  const g = createSVGElement('g', {
-    transform: `translate(${x}, ${y})`
-  })
-
-  const jianpuElement = createSVGElement('text', {
-    x: boundsWidth / 2,
-    y: boundsHeight / 2,
-    'font-size': 16,
-    'font-family': 'Arial',
-    fill: 'black',
-    'text-anchor': 'middle',
-    'dominant-baseline': 'middle'
-  })
-  jianpuElement.textContent = `${jianpuNumber}`
-
-  g.appendChild(bounds)
-  g.appendChild(jianpuElement)
-
-  if (slash) {
-    const slashElement = createSVGElement('line', {
-      x1: (boundsWidth / 4),
-      y1: (boundsHeight / 4) * 2.5,
-      x2: (boundsWidth / 4) * 3,
-      y2: (boundsHeight / 4),
-      stroke: 'black',
-      'stroke-width': 1
+  if (element.noteOrRest === 'rest') {
+    const bounds = createSVGElement('rect', {
+      x: 0,
+      y: 0,
+      width: boundsWidth,
+      height: boundsHeight,
+      fill: 'none',
     })
-    g.appendChild(slashElement)
+    const g = createSVGElement('g', {
+      transform: `translate(${x}, ${y})`
+    })
+    const jianpuElement = createSVGElement('text', {
+      x: boundsWidth / 2,
+      y: boundsHeight / 2,
+      'font-size': 16,
+      'font-family': 'Arial',
+      fill: 'black',
+      'text-anchor': 'middle',
+      'dominant-baseline': 'middle'
+    })
+    jianpuElement.textContent = `0`
+
+    g.appendChild(bounds)
+    g.appendChild(jianpuElement)
+  } else {
+    // create bounds and group
+    const bounds = createSVGElement('rect', {
+      x: 0,
+      y: 0,
+      width: boundsWidth,
+      height: boundsHeight,
+      fill: 'none',
+    })
+    const g = createSVGElement('g', {
+      transform: `translate(${x}, ${y})`
+    })
+
+    const jianpuElement = createSVGElement('text', {
+      x: boundsWidth / 2,
+      y: boundsHeight / 2,
+      'font-size': 16,
+      'font-family': 'Arial',
+      fill: 'black',
+      'text-anchor': 'middle',
+      'dominant-baseline': 'middle'
+    })
+    jianpuElement.textContent = `${jianpuNumber}`
+
+    g.appendChild(bounds)
+    g.appendChild(jianpuElement)
+
+    if (slash) {
+      const slashElement = createSVGElement('line', {
+        x1: (boundsWidth / 4),
+        y1: (boundsHeight / 4) * 2.5,
+        x2: (boundsWidth / 4) * 3,
+        y2: (boundsHeight / 4),
+        stroke: 'black',
+        'stroke-width': 1
+      })
+      g.appendChild(slashElement)
+    }
+
+    if (octave !== undefined) {
+      const octaveOffsetY = octave > 0 ? -12 : 10
+      const octaveElement = createSVGElement('circle', {
+        cx: boundsWidth / 2,
+        cy: boundsHeight / 2 + octaveOffsetY,
+        r: 1.3,
+        fill: 'black'
+      })
+      g.appendChild(octaveElement)
+    }
+
+    // draw lines above the number for note type
+    groups.push(createNoteLine(g, type, boundsWidth, boundsHeight) || g)
   }
 
-  if (octave !== undefined) {
-    const octaveOffsetY = octave > 0 ? -12 : 10
-    const octaveElement = createSVGElement('circle', {
-      cx: boundsWidth / 2,
-      cy: boundsHeight / 2 + octaveOffsetY,
-      r: 1.3,
-      fill: 'black'
-    })
-    g.appendChild(octaveElement)
-  }
-
-  // draw lines above the number for note type
-  groups.push(createNoteLine(g, type, boundsWidth, boundsHeight) || g)
   currentX += boundsWidth
   elementIndexX++
+
 
   // if current not type is not same as beat type, add dots
   if (attribute["beat-type"] > translateNoteTypeIntoBeatsType(type)) {
@@ -278,7 +306,7 @@ function createBarLine(x: number, y: number, boundsWidth: number, boundsHeight: 
       y2: boundsHeight - (boundsHeight / 4),
       stroke: 'black',
       'stroke-width': 1
-  }))
+    }))
   return g
 }
 

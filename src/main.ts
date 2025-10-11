@@ -1,12 +1,12 @@
 import { createBarLine, createMeasureElement, createNoteElement, createSVG, createSVGElement, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH } from './drawer'
 import { parseXML } from './parser'
-import type { JianpuParsedNote, MeasureAttribute } from './types'
+import type { MeasureAttribute } from './types'
 
 const xml = await fetch('/nyanyian_1.musicxml')
 const xmlData = await xml.text()
 const parsedXML = parseXML(xmlData)
 
-const CONTAINER_WIDTH = 600
+const CONTAINER_WIDTH = 40 * DEFAULT_ELEMENT_BOUND_WIDTH
 const CONTAINER_HEIGHT = 600
 const svg = createSVG(CONTAINER_WIDTH, CONTAINER_HEIGHT)
 const svgContainer = document.getElementById('jianpu')

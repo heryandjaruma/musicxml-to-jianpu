@@ -140,11 +140,18 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
       for (const element of noteElements) {
         let note: JianpuParsedNote = {
           "measure-type": "note",
-          noteOrRest: element.rest ? 'rest' : 'note',
+          noteOrRest: "rest",
           duration: 0,
           type: "",
           jianpuNumber: "",
           index: 0
+        }
+
+        if (element.rest) {
+          console.log('rest found')
+          note.noteOrRest = 'rest'
+        } else {
+          note.noteOrRest = 'note'
         }
 
         if (element.duration) {
