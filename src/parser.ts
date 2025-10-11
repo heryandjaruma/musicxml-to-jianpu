@@ -227,6 +227,12 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
     }
 
 
+    // if dashed barline exists, then skip the barline addition
+    // because it means the measure is not ended yet
+    if (measure.barline && measure.barline['bar-style'] === 'dashed') {
+      continue
+    }
+
     // add barline at the end of each measure
     const barline: Barline = {
       "measure-type": "barline",

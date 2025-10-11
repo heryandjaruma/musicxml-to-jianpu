@@ -1,8 +1,8 @@
 import { createBarLine, createMeasureElement, createNoteElement, createRehearsalMarkElement, createSVG, createSVGElement, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH } from './drawer'
 import { parseXML } from './parser'
-import type { JianpuParsedNote, MeasureAttribute, RehearsalMark } from './types'
+import type { Barline, JianpuParsedNote, MeasureAttribute, RehearsalMark } from './types'
 
-const xml = await fetch('/nyanyian_4.musicxml')
+const xml = await fetch('/nyanyian_3.musicxml')
 const xmlData = await xml.text()
 const parsedXML = parseXML(xmlData)
 
@@ -70,7 +70,11 @@ for (const parsedElement of parsedXML.elements) {
   }
 
   // draw bar line
-  else if (parsedElement['measure-type'] === 'barline') {
+  if (parsedElement['measure-type'] === 'barline') {
+    const barline = parsedElement as Barline
+    // ignore dashed barline
+    if (barline)
+
     elementsGroup.appendChild(createBarLine(
       elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH + (DEFAULT_ELEMENT_BOUND_WIDTH / 2),
       elementIndexY * DEFAULT_ELEMENT_BOUND_HEIGHT,
