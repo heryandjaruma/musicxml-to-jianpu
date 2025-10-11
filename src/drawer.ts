@@ -382,29 +382,6 @@ function createNoteElement(
       'stroke-width': 0.1,
     })
 
-
-    // const fermataScaled = createSVGElement('g', {
-    //   transform: `scale(0.25) translate(0, 0)` // scale down and center
-    // })
-
-    // const fermataPath2 = createSVGElement('path', {
-    //   d: 'M 15,467.36218 C 35,332.36218 130,212.36218 250,212.36218 C 370,212.36218 465,332.36218 485,467.36218 C 486,472.36218 461,472.36218 460,467.36218 C 435,372.36218 370,282.36218 250,282.36218 C 130,282.36218 65,372.36218 40,467.36218 C 39,472.36218 14,472.36218 15,467.36218 z',
-    //   transform: 'matrix(0.117858,0,0,0.117873,-70, -50)',
-    //   fill: 'black'
-    // })
-
-    // const dot = createSVGElement('circle', {
-    //   cx: currentX,
-    //   cy: y,
-    //   r: 7,
-    //   fill: 'black',
-    //   transform: 'translate(-421, -50) scale(1)'
-    // })
-
-    // fermataScaled.appendChild(dot)
-    // fermataScaled.appendChild(fermataPath2)
-    // fermataGroup.appendChild(fermataScaled)
-
     fermataGroup.appendChild(path)
     groups.push(fermataGroup)
   }
