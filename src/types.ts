@@ -39,4 +39,9 @@ type JianpuParsedNote = {
   }
 }
 
-export type { MeasureAttribute, JianpuParsedNote, RehearsalMark }
+type Barline = {
+  "measure-type": "barline"
+  "type": "single" | "double" | "final" | "repeat"
+}
+
+export type { MeasureAttribute, JianpuParsedNote, RehearsalMark, Barline }

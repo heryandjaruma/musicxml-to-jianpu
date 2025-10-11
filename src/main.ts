@@ -70,7 +70,7 @@ for (const parsedElement of parsedXML.elements) {
   }
 
   // draw bar line
-  if (currentMeasureTotal >= maxUnitCountInABar && maxUnitCountInABar > 0) {
+  else if (parsedElement['measure-type'] === 'barline') {
     elementsGroup.appendChild(createBarLine(
       elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH + (DEFAULT_ELEMENT_BOUND_WIDTH / 2),
       elementIndexY * DEFAULT_ELEMENT_BOUND_HEIGHT,

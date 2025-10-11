@@ -1,5 +1,5 @@
 import { XMLParser } from 'fast-xml-parser'
-import type { JianpuParsedNote, MeasureAttribute, RehearsalMark } from './types'
+import type { Barline, JianpuParsedNote, MeasureAttribute, RehearsalMark } from './types'
 
 /**
  * Parse the MusicXML file and extract measures in its
@@ -102,7 +102,7 @@ function convertToJianpu(
   }
 }
 
-function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttribute | RehearsalMark)[] } {
+function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttribute | RehearsalMark | Barline)[] } {
   const measures = getMeasures(xmlData)
 
   const attribute: MeasureAttribute = {
@@ -114,7 +114,7 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
     index: 0
   }
 
-  const parsedElements: (JianpuParsedNote | MeasureAttribute | RehearsalMark)[] = []
+  const parsedElements: (JianpuParsedNote | MeasureAttribute | RehearsalMark | Barline)[] = []
   let elementIndex = 0
 
   for (const measure of measures) {
@@ -213,6 +213,15 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
         elementIndex += 1
       }
     }
+
+
+    // add barline at the end of each measure
+    const barline: Barline = {
+      "measure-type": "barline",
+      "type" : "single"
+    }
+    parsedElements.push(barline)
+    elementIndex += 1
   }
 
   return { elements: parsedElements }
