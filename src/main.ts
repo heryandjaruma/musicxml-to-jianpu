@@ -2,11 +2,11 @@ import { createBarLine, createMeasureElement, createNoteElement, createRehearsal
 import { parseXML } from './parser'
 import type { Barline, JianpuParsedNote, MeasureAttribute, RehearsalMark } from './types'
 
-const xml = await fetch('/nyanyian_3.musicxml')
+const xml = await fetch('/nyanyian_4.musicxml')
 const xmlData = await xml.text()
 const parsedXML = parseXML(xmlData)
 
-const CONTAINER_WIDTH = 40 * DEFAULT_ELEMENT_BOUND_WIDTH
+const CONTAINER_WIDTH = 38 * DEFAULT_ELEMENT_BOUND_WIDTH
 const CONTAINER_HEIGHT = 600
 const svg = createSVG(CONTAINER_WIDTH, CONTAINER_HEIGHT)
 const svgContainer = document.getElementById('jianpu')
@@ -14,11 +14,7 @@ if (svgContainer) {
   svgContainer.appendChild(svg)
 }
 
-const paddingX = 10
-const paddingY = 10
-
 const elementsGroup = createSVGElement('g', {
-  transform: `translate(${paddingX}, ${paddingY})`
 })
 svg.appendChild(elementsGroup)
 
@@ -86,7 +82,7 @@ for (const parsedElement of parsedXML.elements) {
   }
 
   // new line if exceed width
-  if ((elementIndexX + 1) * DEFAULT_ELEMENT_BOUND_WIDTH > CONTAINER_WIDTH - (paddingX * 2)) {
+  if ((elementIndexX + 1) * DEFAULT_ELEMENT_BOUND_WIDTH > CONTAINER_WIDTH) {
     elementIndexX = 0
     elementIndexY++
     // reset current attribute to first attribute
