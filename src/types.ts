@@ -21,6 +21,11 @@ type JianpuParsedNote = {
   octave?: number
   dot?: boolean
   slash?: boolean
+
+  timeModification?: { // for triplets etc
+    actualNotes: number
+    normalNotes: number
+  }
 }
 
 export type { MeasureAttribute, JianpuParsedNote, RehearsalMark }

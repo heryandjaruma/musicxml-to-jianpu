@@ -162,14 +162,26 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
           jianpuNumber: "",
           index: 0
         }
-        
 
+        // check modification
+        if (element['time-modification']) {
+          const tm = element['time-modification']
+          if (tm['actual-notes'] && tm['normal-notes']) {
+            note.timeModification = {
+              actualNotes: parseInt(tm['actual-notes']),
+              normalNotes: parseInt(tm['normal-notes'])
+            }
+          }
+        }
+        
+        // check if a rest
         if (element.rest === '') {
           note.noteOrRest = 'rest'
         } else {
           note.noteOrRest = 'note'
         }
 
+        // assign duration
         if (element.duration) {
           note.duration = parseInt(element.duration)
         }
