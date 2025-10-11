@@ -150,6 +150,7 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
 
     // Process notes
     if (measure.note) {
+      console.log('Processing measure with notes', measure)
       const noteElements = Array.isArray(measure.note) ? measure.note : [measure.note]
 
       for (const element of noteElements) {
@@ -161,9 +162,9 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
           jianpuNumber: "",
           index: 0
         }
+        
 
-        if (element.rest) {
-          console.log('rest found')
+        if (element.rest === '') {
           note.noteOrRest = 'rest'
         } else {
           note.noteOrRest = 'note'

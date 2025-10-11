@@ -30,9 +30,9 @@ function createSVG(width: number, height: number) {
 function createEightNoteLine(boundsWidth: number, boundsHeight: number) {
   return createSVGElement('line', {
     x1: 0,
-    y1: boundsHeight / 2 - 14,
+    y1: boundsHeight / 2 - 21,
     x2: boundsWidth,
-    y2: boundsHeight / 2 - 14,
+    y2: boundsHeight / 2 - 21,
     stroke: 'black',
     'stroke-width': 1
   })
@@ -43,9 +43,9 @@ function createSixteenthNoteLine(boundsWidth: number, boundsHeight: number) {
   const line1 = createEightNoteLine(boundsWidth, boundsHeight)
   const line2 = createSVGElement('line', {
     x1: 0,
-    y1: boundsHeight / 2 - 11,
+    y1: boundsHeight / 2 - 18,
     x2: boundsWidth,
-    y2: boundsHeight / 2 - 11,
+    y2: boundsHeight / 2 - 18,
     stroke: 'black',
     'stroke-width': 1
   })
@@ -335,7 +335,7 @@ function createRehearsalMarkElement(
   const markElement = createSVGElement('text', {
     x: boundsWidth * 3 / 2,
     y: boundsHeight / 2,
-    'font-size': 13,
+    'font-size': 14,
     'font-family': 'Arial',
     fill: 'black',
     'font-style': 'italic',
