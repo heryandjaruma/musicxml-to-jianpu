@@ -74,6 +74,10 @@ function createMeasureElement(
   const beats = element.beats
   const beatType = element['beat-type']
 
+  const g2 = createSVGElement('g', {
+    transform: `translate(${x}, ${y}) scale(0.8)`
+  })
+
   const bounds = createSVGElement('rect', {
     x: 0,
     y: 0,
@@ -83,7 +87,7 @@ function createMeasureElement(
   })
 
   const g = createSVGElement('g', {
-    transform: `translate(${x}, ${y})`
+    transform: `translate(${boundsWidth / 3 * 2}, ${y})`
   })
 
   const beatsElement = createSVGElement('text', {
@@ -123,8 +127,9 @@ function createMeasureElement(
   g.appendChild(beatsElement)
   g.appendChild(divider)
   g.appendChild(beatTypeElement)
+  g2.appendChild(g)
 
-  return g
+  return g2
 }
 
 function translateNoteTypeIntoBeatsType(type: string): number {

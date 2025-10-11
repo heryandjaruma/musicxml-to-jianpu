@@ -57,7 +57,7 @@ for (const parsedElement of parsedXML.elements) {
       elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH,
       elementIndexY * DEFAULT_ELEMENT_BOUND_HEIGHT,)
     elementsGroup.appendChild(measureElement)
-    elementIndexX++
+    elementIndexX += 2
   }
   else if (parsedElement['measure-type'] === 'note') {
 
