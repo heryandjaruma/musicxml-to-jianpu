@@ -190,12 +190,19 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
           note.duration = parseInt(element.duration)
         }
 
+        // check note type (whole, half, quarter, etc)
         if (element.type) {
           note.type = element.type
         }
 
+        // check if note is extended
         if (element.dot !== undefined) {
           note.dot = true
+        }
+
+        // check if note is tied
+        if (element.tie) {
+          note.tied = element.tie['@_type']
         }
 
         if (element.pitch) {

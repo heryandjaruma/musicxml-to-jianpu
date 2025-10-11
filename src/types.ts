@@ -37,6 +37,8 @@ type JianpuParsedNote = {
     actualNotes: number
     normalNotes: number
   }
+
+  tied?: 'start' | 'stop' | 'continue'
 }
 
 type Barline = {

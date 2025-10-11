@@ -12,14 +12,6 @@ function createSVGElement(type: any, attributes: Record<string, string | number>
   return element;
 }
 
-// Example: Draw a circle
-// const circle = createSVGElement("circle", {
-//   cx: 50,
-//   cy: 50,
-//   r: 20,
-//   fill: "blue"
-// });
-
 function createSVG(width: number, height: number) {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("width", width.toString());
@@ -172,6 +164,7 @@ function createNoteElement(
 
   const groups: HTMLElement[] = []
 
+  // when note is a rest
   if (element.noteOrRest === 'rest') {
     console.log('rest found')
     const bounds = createSVGElement('rect', {
@@ -198,7 +191,30 @@ function createNoteElement(
     g.appendChild(bounds)
     g.appendChild(jianpuElement)
     groups.push(g)
-  } else {
+  }
+  // when note is tied to next note, skip the next note drawing
+  else if (element.tied === 'continue' || element.tied === 'stop') {
+    const bounds = createSVGElement('rect', {
+      x: 0,
+      y: 0,
+      width: boundsWidth,
+      height: boundsHeight,
+      fill: 'none',
+    })
+    const group = createSVGElement('g', {
+      transform: `translate(${x}, ${y})`
+    })
+    const dotElement = createSVGElement('circle', {
+      cx: boundsWidth / 2,
+      cy: boundsHeight / 2 * 1.3,
+      r: 1,
+      fill: 'black'
+    })
+    group.appendChild(bounds)
+    group.appendChild(dotElement)
+    groups.push(group)
+  }
+  else {
     // create bounds and group
     const bounds = createSVGElement('rect', {
       x: 0,
@@ -275,6 +291,13 @@ function createNoteElement(
 
   // check for extended notes
   if (dot) {
+    const bounds = createSVGElement('rect', {
+      x: 0,
+      y: 0,
+      width: boundsWidth,
+      height: boundsHeight,
+      fill: 'none',
+    })
     const group = createSVGElement('g', {
       transform: `translate(${currentX}, ${y})`
     })
@@ -286,7 +309,7 @@ function createNoteElement(
     })
 
     const lines = createNoteLine(group, getSubnoteType(type) || type, boundsWidth, boundsHeight)
-
+    group.appendChild(bounds)
     group.appendChild(dotElement)
     group.appendChild(lines || createSVGElement('g', {}))
     groups.push(group)
