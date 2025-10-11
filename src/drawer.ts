@@ -171,7 +171,6 @@ function createNoteElement(
 
   // when note is a rest
   if (element.noteOrRest === 'rest') {
-    console.log('rest found')
     const bounds = createSVGElement('rect', {
       x: 0,
       y: 0,
@@ -372,7 +371,7 @@ function createNoteElement(
   // if note has fermata
   if (element.fermata) {
     const fermataGroup = createSVGElement('g', {
-      transform: `translate(${currentX}, ${y - 6})` // position above note
+      transform: `translate(${currentX- boundsWidth + 2}, ${y - 6})` // position above note
     })
 
     const path = createSVGElement('path', {
