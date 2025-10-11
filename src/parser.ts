@@ -110,7 +110,8 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
     "beats": 0,
     "beat-type": 0,
     "divisions": 0,
-    "key": ""
+    "key": "",
+    index: 0
   }
 
   const parsedElements: (JianpuParsedNote | MeasureAttribute | RehearsalMark)[] = []
@@ -130,7 +131,9 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
         attribute.beats = attrs.time.beats
         attribute['beat-type'] = attrs.time['beat-type']
       }
+      attribute.index = elementIndex
       parsedElements.push(attribute)
+      elementIndex += 1
     }
 
     // Process rehearsal marks
@@ -141,16 +144,17 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
         if (direction['direction-type']?.rehearsal) {
           const rehearsalMark: RehearsalMark = {
             "measure-type": "rehearsal",
-            mark: direction['direction-type'].rehearsal['#text']
+            mark: direction['direction-type'].rehearsal['#text'],
+            index: elementIndex
           }
           parsedElements.push(rehearsalMark)
+          elementIndex += 1
         }
       }
     }
 
     // Process notes
     if (measure.note) {
-      console.log('Processing measure with notes', measure)
       const noteElements = Array.isArray(measure.note) ? measure.note : [measure.note]
 
       for (const element of noteElements) {
@@ -173,7 +177,7 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
             }
           }
         }
-        
+
         // check if a rest
         if (element.rest === '') {
           note.noteOrRest = 'rest'
@@ -204,7 +208,6 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
           jianpuOctave && (note.octave = jianpuOctave)
           slashed && (note.slash = true)
         }
-
         note.index = elementIndex
         parsedElements.push(note)
         elementIndex += 1

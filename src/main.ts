@@ -1,6 +1,6 @@
 import { createBarLine, createMeasureElement, createNoteElement, createRehearsalMarkElement, createSVG, createSVGElement, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH } from './drawer'
 import { parseXML } from './parser'
-import type { MeasureAttribute, RehearsalMark } from './types'
+import type { JianpuParsedNote, MeasureAttribute, RehearsalMark } from './types'
 
 const xml = await fetch('/nyanyian_3.musicxml')
 const xmlData = await xml.text()
@@ -61,7 +61,7 @@ for (const parsedElement of parsedXML.elements) {
   }
   else if (parsedElement['measure-type'] === 'note') {
 
-    const { elements, durationPassed, elementsIndexXPassed } = createNoteElement(currentAttribute, parsedElement, elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH, elementIndexY * DEFAULT_ELEMENT_BOUND_HEIGHT);
+    const { elements, durationPassed, elementsIndexXPassed } = createNoteElement(currentAttribute, parsedElement, parsedXML.elements as JianpuParsedNote[], elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH, elementIndexY * DEFAULT_ELEMENT_BOUND_HEIGHT);
     currentMeasureTotal += durationPassed;
     elementIndexX += elementsIndexXPassed
     for (const note of elements) {

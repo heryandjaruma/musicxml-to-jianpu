@@ -4,11 +4,13 @@ type MeasureAttribute = {
   "beat-type": number,
   "divisions": number,
   "key": string // represented as circle of fifths
+  index: number
 }
 
 type RehearsalMark = {
   "measure-type": "rehearsal"
   mark: string
+  index: number
 }
 
 type JianpuParsedNote = {

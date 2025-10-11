@@ -155,6 +155,7 @@ function translateNoteTypeIntoBeatsType(type: string): number {
 function createNoteElement(
   attribute: MeasureAttribute,
   element: JianpuParsedNote,
+  originalElementArray: JianpuParsedNote[] = [],
   x: number = 0,
   y: number = 0,
   elementIndexX: number = 0,
