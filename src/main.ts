@@ -1,6 +1,7 @@
 import { createBarLine, createMeasureElement, createNoteElement, createRehearsalMarkElement, createSVG, createSVGElement, DEFAULT_ELEMENT_BOUND_HEIGHT, DEFAULT_ELEMENT_BOUND_WIDTH } from './drawer'
 import { parseXML } from './parser'
 import type { Barline, JianpuParsedNote, MeasureAttribute, RehearsalMark } from './types'
+import './style.css'
 
 const xml = await fetch('/nyanyian_3.musicxml')
 const xmlData = await xml.text()
