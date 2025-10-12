@@ -413,6 +413,7 @@ function createRehearsalMarkElement(
   elementIndexY: number = 0,
   boundsWidth: number = DEFAULT_ELEMENT_BOUND_WIDTH,
   boundsHeight: number = DEFAULT_ELEMENT_BOUND_HEIGHT,
+  textSize: number = 14,
 ): { element: SVGGElement, elementIndexXPassed: number } {
   const mark = element.mark
   const bounds = createSVGElement('rect', {
@@ -430,14 +431,22 @@ function createRehearsalMarkElement(
   const markElement = createSVGElement('text', {
     x: boundsWidth * 3 / 2,
     y: boundsHeight / 2,
-    'font-size': 14,
+    'font-size': textSize,
     'font-family': 'Arial',
     fill: 'black',
     'font-style': 'italic',
     'text-anchor': 'middle',
     'dominant-baseline': 'middle'
   })
-  markElement.textContent = `Koor :`
+
+
+  const DICTIONARY_REHEARSAL_MARKS: Record<string, string> = {
+    'Verse': 'Bait',
+    'Chorus': 'Koor',
+    'Fine': 'Fine',
+  }
+
+  markElement.textContent = `${DICTIONARY_REHEARSAL_MARKS[mark] || mark}`
   elementIndexX += 3
 
   g.appendChild(bounds)

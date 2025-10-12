@@ -136,11 +136,13 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
       elementIndex += 1
     }
 
-    // Process rehearsal marks
+    // Process directions
     if (measure.direction) {
       const directions = Array.isArray(measure.direction) ? measure.direction : [measure.direction]
 
       for (const direction of directions) {
+
+        // rehearsal mark (intro, chorus, etc)
         if (direction['direction-type']?.rehearsal) {
           const rehearsalMark: RehearsalMark = {
             "measure-type": "rehearsal",
@@ -149,6 +151,20 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
           }
           parsedElements.push(rehearsalMark)
           elementIndex += 1
+        }
+
+        // fine
+        else if (direction['direction-type']?.words) {
+          const words = direction['direction-type'].words
+          if (words.toLowerCase() === 'fine') {
+            const rehearsalMark: RehearsalMark = {
+              "measure-type": "rehearsal",
+              mark: words,
+              index: elementIndex
+            }
+            parsedElements.push(rehearsalMark)
+            elementIndex += 1
+          }
         }
       }
     }
