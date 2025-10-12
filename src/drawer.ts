@@ -442,7 +442,7 @@ function createRehearsalMarkElement(
 
   const DICTIONARY_REHEARSAL_MARKS: Record<string, string> = {
     'Verse': 'Bait',
-    'Chorus': 'Koor',
+    'Chorus': 'Koor:',
     'Fine': 'Fine',
   }
 

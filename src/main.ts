@@ -3,7 +3,7 @@ import { parseXML } from './parser'
 import type { Barline, JianpuParsedNote, MeasureAttribute, RehearsalMark } from './types'
 import './style.css'
 
-const xml = await fetch('/nyanyian_321.musicxml')
+const xml = await fetch('/nyanyian_4.musicxml')
 const xmlData = await xml.text()
 const parsedXML = parseXML(xmlData)
 
