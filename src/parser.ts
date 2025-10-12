@@ -156,7 +156,7 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
         // fine
         else if (direction['direction-type']?.words) {
           const words = direction['direction-type'].words
-          if (words.toLowerCase() === 'fine') {
+          if (words && typeof words === 'string' && words.toLowerCase() === 'fine') {
             const rehearsalMark: RehearsalMark = {
               "measure-type": "rehearsal",
               mark: words,
@@ -252,7 +252,7 @@ function parseXML(xmlData: string): { elements: (JianpuParsedNote | MeasureAttri
     // add barline at the end of each measure
     const barline: Barline = {
       "measure-type": "barline",
-      "type" : "single"
+      "type": "single"
     }
     parsedElements.push(barline)
     elementIndex += 1

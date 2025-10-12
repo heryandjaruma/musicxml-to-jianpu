@@ -3,7 +3,7 @@ import { parseXML } from './parser'
 import type { Barline, JianpuParsedNote, MeasureAttribute, RehearsalMark } from './types'
 import './style.css'
 
-const xml = await fetch('/nyanyian_4.musicxml')
+const xml = await fetch('/nyanyian_3.musicxml')
 const xmlData = await xml.text()
 const parsedXML = parseXML(xmlData)
 
@@ -46,8 +46,8 @@ for (const parsedElement of parsedXML.elements) {
     if (rehearsalElement.mark.toLowerCase() === 'fine') {
       const { element } = createRehearsalMarkElement( // ignore elementIndexXPassed
         rehearsalElement,
-        elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH ,
-        elementIndexY * DEFAULT_ELEMENT_BOUND_HEIGHT - 18,
+        elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH - DEFAULT_ELEMENT_BOUND_WIDTH ,
+        elementIndexY * DEFAULT_ELEMENT_BOUND_HEIGHT - 13,
         elementIndexX,
         elementIndexY,
         DEFAULT_ELEMENT_BOUND_WIDTH,
@@ -59,8 +59,8 @@ for (const parsedElement of parsedXML.elements) {
     if (rehearsalElement.mark.toLowerCase() === 'intro') {
       const { element } = createRehearsalMarkElement( // ignore elementIndexXPassed
         rehearsalElement,
-        elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH ,
-        elementIndexY * DEFAULT_ELEMENT_BOUND_HEIGHT - 18,
+        elementIndexX * DEFAULT_ELEMENT_BOUND_WIDTH - DEFAULT_ELEMENT_BOUND_WIDTH ,
+        elementIndexY * DEFAULT_ELEMENT_BOUND_HEIGHT - 13,
         elementIndexX,
         elementIndexY,
         DEFAULT_ELEMENT_BOUND_WIDTH,

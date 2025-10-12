@@ -436,7 +436,10 @@ function createRehearsalMarkElement(
     fill: 'black',
     'font-style': 'italic',
     'text-anchor': 'middle',
-    'dominant-baseline': 'middle'
+    'dominant-baseline': 'middle',
+    stroke: 'white',
+    'font-weight': 'bold',
+    'stroke-width': 0.2,
   })
 
 
